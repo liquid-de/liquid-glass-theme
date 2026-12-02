@@ -1,0 +1,29 @@
+# source image (in icons-src/)   icon names it provides (Icon= values used by .desktop files)
+# Lines are: <file> <name> [<name> ...]. Add a name here when an app's icon doesn't change.
+1password.png        1password com.onepassword.OnePassword
+acrobat.png          acrobat adobe-acrobat ai.storyteller.pdfcraft
+alcom.png            alcom
+bruno.png            bruno com.usebruno.Bruno
+calculator.png       accessories-calculator kcalc org.kde.kcalc
+claude.png           claude claude-desktop com.anthropic.claude
+davinci-resolve.png  davinci-resolve resolve DaVinciResolve
+docker.png           docker docker-desktop
+finder.png           system-file-manager org.kde.dolphin shelly com.shellyorg.shelly
+firefox.png          firefox org.mozilla.firefox
+github-desktop.png   github-desktop io.github.shiftey.Desktop
+inkscape.png         inkscape org.inkscape.Inkscape
+intellij-idea.png    intellij-idea-ultimate-edition intellij-idea-community-edition idea jetbrains-idea com.jetbrains.IntelliJ-IDEA-Ultimate com.jetbrains.IntelliJ-IDEA-Community
+lightroom.png        lightroom ai.storyteller.lightcraft
+mail.png             internet-mail thunderbird org.mozilla.Thunderbird kmail org.kde.kmail2
+notes.png            accessories-text-editor kate org.kde.kate kwrite org.kde.kwrite
+obs.png              obs com.obsproject.Studio
+photos.png           gwenview org.kde.gwenview
+photoshop.png        photoshop photon-studio
+premiere.png         premiere premiere-pro ai.storyteller.filmcraft
+settings.png         preferences-system systemsettings
+spotify.png          spotify spotify-client spotify-launcher com.spotify.Client
+steam.png            steam
+telegram.png         telegram org.telegram.desktop
+terminal.png         utilities-terminal konsole org.kde.konsole
+vencord.png          vencord vesktop dev.vencord.Vesktop dev.vencord.Installer vencordinstaller
+vscode.png           code code-oss com.visualstudio.code.oss com.visualstudio.code visual-studio-code vscode

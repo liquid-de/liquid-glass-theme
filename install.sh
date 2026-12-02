@@ -1,0 +1,326 @@
+#!/usr/bin/env bash
+# Liquid Glass Dark: installs the global theme and its parts for the current user, then applies it.
+# Run ./install.sh --help for the options.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+LNF_ID="com.github.marakusa.liquidglass-dark"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# source in this repo -> destination
+declare -A DEST=(
+    ["look-and-feel/$LNF_ID"]="$DATA/plasma/look-and-feel/$LNF_ID"
+    ["desktoptheme/LiquidGlass-Dark"]="$DATA/plasma/desktoptheme/LiquidGlass-Dark"
+    ["aurorae/LiquidGlass-Dark"]="$DATA/aurorae/themes/LiquidGlass-Dark"
+    ["color-schemes/LiquidGlassDark.colors"]="$DATA/color-schemes/LiquidGlassDark.colors"
+    ["kvantum/LiquidGlass"]="$CONFIG/Kvantum/LiquidGlass"
+    ["icons/LiquidGlass"]="$DATA/icons/LiquidGlass"
+    ["wallpapers/LiquidGlassNight"]="$DATA/wallpapers/LiquidGlassNight"
+)
+
+GTK_THEME="WhiteSur-Dark"
+WHITESUR_ICONS="WhiteSur-dark"
+CURSORS="WhiteSur-cursors"
+WALLPAPER="$DATA/wallpapers/LiquidGlassNight/contents/images/7396x3900.jpg"
+
+YES=0 DEPS=1 APPLY=1 LAYOUT="" TWEAKS="" DOCK="" UNINSTALL=0
+
+usage() {
+    cat <<EOF
+Usage: $0 [options]
+
+Installs Liquid Glass Dark into your home directory and switches the desktop to it.
+
+  -y, --yes        Don't ask questions: install missing dependencies, apply the theme
+                   (the panel layout, tweaks and dock still need their own flags)
+      --no-deps    Don't install missing dependencies, only report them
+      --no-apply   Only copy the files; pick the theme later in System Settings
+      --layout     Also replace your panels with the theme's layout (Liquid Shell top bar)
+      --no-layout  Keep your panels as they are
+      --tweaks     KWin extras: blur, Magic Lamp, rounded corners settings, faster animations
+      --dock       Start liquid-dock at login (needs Liquid Shell installed)
+      --uninstall  Remove the installed theme files (your current settings stay as they are)
+  -h, --help       Show this help
+EOF
+}
+
+while (($#)); do
+    case "$1" in
+        -y|--yes) YES=1 ;;
+        --no-deps) DEPS=0 ;;
+        --no-apply) APPLY=0 ;;
+        --layout) LAYOUT=1 ;;
+        --no-layout) LAYOUT=0 ;;
+        --tweaks) TWEAKS=1 ;;
+        --dock) DOCK=1 ;;
+        --uninstall) UNINSTALL=1 ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+    esac
+    shift
+done
+
+bold=$'\e[1m' dim=$'\e[2m' yellow=$'\e[33m' green=$'\e[32m' reset=$'\e[0m'
+[[ -t 1 ]] || bold="" dim="" yellow="" green="" reset=""
+step() { printf '%s==>%s %s\n' "$bold" "$reset" "$*"; }
+info() { printf '    %s\n' "$*"; }
+warn() { printf '    %swarning:%s %s\n' "$yellow" "$reset" "$*"; }
+
+# ask "question" default(y/n) -> 0 for yes
+ask() {
+    local q="$1" def="$2" reply
+    if ((YES)) || [[ ! -t 0 ]]; then [[ "$def" == y ]]; return; fi
+    local hint="[y/N]"; [[ "$def" == y ]] && hint="[Y/n]"
+    read -r -p "    $q $hint " reply
+    reply="${reply:-$def}"
+    [[ "$reply" =~ ^[Yy] ]]
+}
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+kwrite() { kwriteconfig6 --notify "$@"; }
+
+# Removes one of our own install directories. Refuses anything outside $HOME or not ours.
+remove_ours() {
+    local path="$1"
+    [[ -n "$path" && "$path" == "$HOME"/* ]] || { echo "refusing to remove '$path'" >&2; exit 1; }
+    case "$(basename -- "$path")" in
+        "$LNF_ID"|LiquidGlass|LiquidGlass-Dark|LiquidGlassDark.colors|LiquidGlassNight) ;;
+        *) echo "refusing to remove '$path'" >&2; exit 1 ;;
+    esac
+    rm -rf -- "$path"
+}
+
+# ---------------------------------------------------------------------------------------------
+if ((UNINSTALL)); then
+    step "Removing Liquid Glass Dark"
+    for src in "${!DEST[@]}"; do
+        dst="${DEST[$src]}"
+        if [[ -e "$dst" ]]; then remove_ours "$dst"; info "removed $dst"; fi
+    done
+    info "Your settings still point at the theme. Pick another global theme in System Settings."
+    exit 0
+fi
+
+for tool in kwriteconfig6 plasma-apply-lookandfeel; do
+    have "$tool" || { echo "$tool not found: this needs KDE Plasma 6." >&2; exit 1; }
+done
+
+# --- dependencies ----------------------------------------------------------------------------
+find_dir() { # find_dir name dir... -> 0 if <dir>/<name> exists in any
+    local name="$1"; shift
+    local d; for d in "$@"; do [[ -d "$d/$name" ]] && return 0; done; return 1
+}
+has_gtk_theme() { find_dir "$GTK_THEME" "$HOME/.themes" "$DATA/themes" /usr/share/themes /usr/local/share/themes; }
+has_icons() { find_dir "$1" "$HOME/.icons" "$DATA/icons" /usr/share/icons /usr/local/share/icons; }
+has_kvantum() { have kvantummanager || [[ -d /usr/share/Kvantum ]]; }
+
+AUR_HELPER=""
+for h in paru yay; do have "$h" && { AUR_HELPER="$h"; break; }; done
+
+# Clones a WhiteSur repo into a temp dir and runs its installer (user-local install).
+from_git() {
+    local repo="$1"; shift
+    have git || { warn "git is needed to fetch $repo"; return 1; }
+    local tmp status=0
+    tmp="$(mktemp -d)"
+    info "fetching https://github.com/vinceliuice/$repo"
+    { git clone --quiet --depth 1 "https://github.com/vinceliuice/$repo.git" "$tmp/$repo" \
+        && (cd "$tmp/$repo" && ./install.sh "$@"); } || status=$?
+    [[ -n "$tmp" && -d "$tmp" && "$(basename -- "$tmp")" == tmp.* ]] && rm -rf -- "$tmp"
+    return "$status"
+}
+
+install_missing() {
+    local missing=()
+    has_kvantum || missing+=(kvantum)
+    has_gtk_theme || missing+=(whitesur-gtk)
+    has_icons "$WHITESUR_ICONS" || missing+=(whitesur-icons)
+    has_icons "$CURSORS" || missing+=(whitesur-cursors)
+
+    if ((${#missing[@]} == 0)); then info "all present"; return; fi
+    info "missing: ${missing[*]}"
+    if ((!DEPS)) || ! ask "Install them now?" y; then
+        warn "skipped; the theme will fall back to Breeze for those parts"
+        return
+    fi
+
+    local m
+    for m in "${missing[@]}"; do
+        case "$m" in
+            kvantum)
+                if have pacman; then sudo pacman -S --needed kvantum
+                elif have apt-get; then sudo apt-get install -y qt6-style-kvantum
+                elif have dnf; then sudo dnf install -y kvantum
+                elif have zypper; then sudo zypper install -y kvantum-qt6
+                else warn "install Kvantum with your package manager"; fi ;;
+            whitesur-gtk)
+                if [[ -n "$AUR_HELPER" ]]; then "$AUR_HELPER" -S --needed whitesur-gtk-theme
+                else from_git WhiteSur-gtk-theme -c dark; fi ;;
+            whitesur-icons)
+                if [[ -n "$AUR_HELPER" ]]; then "$AUR_HELPER" -S --needed whitesur-icon-theme
+                else from_git WhiteSur-icon-theme; fi ;;
+            whitesur-cursors)
+                if [[ -n "$AUR_HELPER" ]]; then "$AUR_HELPER" -S --needed whitesur-cursor-theme-git
+                else from_git WhiteSur-cursors; fi ;;
+        esac || warn "installing $m failed"
+    done
+}
+
+step "Checking dependencies"
+install_missing
+
+HAS_SF=0
+if have fc-list && fc-list -q "SF Pro Display" && fc-list -q "SF Mono"; then HAS_SF=1; fi
+((HAS_SF)) || warn "SF Pro Display / SF Mono fonts not found; keeping your current fonts"
+
+HAS_SHELL=0
+compgen -G '/usr/lib*/qt6/plugins/plasma/applets/org.kde.liquidshell.topbar.so' >/dev/null && HAS_SHELL=1
+((HAS_SHELL)) || warn "Liquid Shell (top bar + dock) isn't installed; the layout falls back to a stock top panel"
+
+# --- copy files ------------------------------------------------------------------------------
+step "Installing theme files"
+for src in "${!DEST[@]}"; do
+    dst="${DEST[$src]}"
+    mkdir -p "$(dirname "$dst")"
+    [[ -e "$dst" ]] && remove_ours "$dst"
+    cp -a "$ROOT/$src" "$dst"
+    info "${dim}$dst${reset}"
+done
+have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$DATA/icons/LiquidGlass" 2>/dev/null || true
+
+if ((!APPLY)); then
+    step "Done. Pick ${bold}Liquid Glass Dark${reset} in System Settings → Colors & Themes → Global Theme."
+    exit 0
+fi
+
+# --- apply -----------------------------------------------------------------------------------
+if [[ -z "$LAYOUT" ]]; then
+    LAYOUT=0
+    if ((!YES)) && [[ -t 0 ]]; then
+        info "The theme's layout replaces ALL your panels and desktop widgets with the top bar."
+        ask "Apply the panel layout too?" n && LAYOUT=1
+    fi
+fi
+
+BACKUP="$CONFIG/liquid-glass-backup/$(date +%Y%m%d-%H%M%S)"
+step "Backing up your current settings to $BACKUP"
+mkdir -p "$BACKUP"
+for f in kdeglobals kwinrc plasmarc kcminputrc ksplashrc kscreenlockerrc plasmashellrc \
+         plasma-org.kde.plasma.desktop-appletsrc Kvantum/kvantum.kvconfig \
+         gtk-3.0/settings.ini gtk-4.0/settings.ini xsettingsd/xsettingsd.conf; do
+    if [[ -f "$CONFIG/$f" ]]; then
+        mkdir -p "$BACKUP/$(dirname "$f")"
+        cp -a "$CONFIG/$f" "$BACKUP/$f"
+    fi
+done
+
+step "Applying the global theme"
+lnf_args=(-a "$LNF_ID")
+((LAYOUT)) && lnf_args+=(--resetLayout)
+plasma-apply-lookandfeel "${lnf_args[@]}" >/dev/null
+
+# The global theme only sets defaults; settings you changed by hand win over them. Set each part
+# explicitly so the result is the same whatever was there before.
+plasma-apply-colorscheme LiquidGlassDark >/dev/null 2>&1 || true
+plasma-apply-desktoptheme LiquidGlass-Dark >/dev/null 2>&1 || true
+has_icons "$CURSORS" && { plasma-apply-cursortheme "$CURSORS" >/dev/null 2>&1 || true; }
+kwrite --file kdeglobals --group KDE --key widgetStyle kvantum
+if [[ -x /usr/lib/plasma-changeicons ]]; then
+    /usr/lib/plasma-changeicons LiquidGlass >/dev/null 2>&1 || true
+else
+    kwrite --file kdeglobals --group Icons --key Theme LiquidGlass
+fi
+kwrite --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+kwrite --file kwinrc --group org.kde.kdecoration2 --key theme __aurorae__svg__LiquidGlass-Dark
+kwrite --file kwinrc --group org.kde.kdecoration2 --key BorderSize NoSides
+kwrite --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
+kwrite --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
+kwrite --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
+kwrite --file ksplashrc --group KSplash --key Engine KSplashQML
+kwrite --file ksplashrc --group KSplash --key Theme "$LNF_ID"
+info "colors, Plasma style, icons, cursors, window decoration, splash"
+
+step "Kvantum"
+mkdir -p "$CONFIG/Kvantum"
+kwriteconfig6 --file "$CONFIG/Kvantum/kvantum.kvconfig" --group General --key theme LiquidGlassDark
+info "LiquidGlassDark (restart apps to see it)"
+
+step "GTK"
+if has_gtk_theme; then
+    if qdbus6 org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "$GTK_THEME" >/dev/null 2>&1; then
+        info "$GTK_THEME"
+    else
+        for v in 3.0 4.0; do
+            kwriteconfig6 --file "$CONFIG/gtk-$v/settings.ini" --group Settings --key gtk-theme-name "$GTK_THEME"
+        done
+        info "$GTK_THEME (written to settings.ini; log out and in if GTK apps don't change)"
+    fi
+    for v in 3.0 4.0; do
+        kwriteconfig6 --file "$CONFIG/gtk-$v/settings.ini" --group Settings --key gtk-application-prefer-dark-theme true
+    done
+else
+    warn "$GTK_THEME isn't installed, GTK apps keep their theme"
+fi
+
+if ((HAS_SF)); then
+    step "Fonts"
+    f=",-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+    kwrite --file kdeglobals --group General --key font "SF Pro Display,10$f"
+    kwrite --file kdeglobals --group General --key menuFont "SF Pro Display,10$f"
+    kwrite --file kdeglobals --group General --key toolBarFont "SF Pro Display,10$f"
+    kwrite --file kdeglobals --group General --key smallestReadableFont "SF Pro Display,8$f"
+    kwrite --file kdeglobals --group General --key fixed "SF Mono,10$f"
+    kwrite --file kdeglobals --group WM --key activeFont "SF Pro Display,10$f"
+    info "SF Pro Display 10, SF Mono 10"
+fi
+
+step "Wallpaper"
+plasma-apply-wallpaperimage "$WALLPAPER" >/dev/null 2>&1 || warn "couldn't set the desktop wallpaper (is plasmashell running?)"
+kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALLPAPER"
+kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "file://$WALLPAPER"
+info "desktop and lock screen"
+
+if [[ -z "$TWEAKS" ]]; then
+    TWEAKS=0
+    ((!YES)) && [[ -t 0 ]] && ask "Apply the KWin tweaks too (blur, Magic Lamp, rounded corners, faster animations)?" n && TWEAKS=1
+fi
+if ((TWEAKS)); then
+    step "KWin tweaks"
+    kwrite --file kwinrc --group Plugins --key blurEnabled true
+    kwrite --file kwinrc --group Plugins --key magiclampEnabled true
+    kwrite --file kwinrc --group Effect-magiclamp --key AnimationDuration 600
+    kwrite --file kdeglobals --group KDE --key AnimationDurationFactor 0.25
+    kwrite --file kwinrc --group Round-Corners --key Size 30
+    kwrite --file kwinrc --group Round-Corners --key InactiveCornerRadius 30
+    kwrite --file kwinrc --group Round-Corners --key InactiveShadowSize 60
+    kwrite --file kwinrc --group Round-Corners --key InactiveShadowAlpha 147
+    kwrite --file kwinrc --group Round-Corners --key UseNativeDecorationShadows false
+    if ! compgen -G '/usr/lib*/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so' >/dev/null; then
+        info "rounded corners need KDE-Rounded-Corners (AUR: kwin-effect-rounded-corners-git)"
+    fi
+    info "blur, Magic Lamp, rounded corners, animations 4x faster"
+fi
+
+if [[ -z "$DOCK" ]]; then
+    DOCK=0
+    ((!YES)) && [[ -t 0 ]] && ((HAS_SHELL)) && [[ ! -f "$CONFIG/autostart/org.kde.liquiddock.desktop" ]] \
+        && ask "Start liquid-dock at login?" y && DOCK=1
+fi
+if ((DOCK)); then
+    step "Dock"
+    if [[ -f /usr/share/applications/org.kde.liquiddock.desktop ]]; then
+        mkdir -p "$CONFIG/autostart"
+        cp /usr/share/applications/org.kde.liquiddock.desktop "$CONFIG/autostart/"
+        info "liquid-dock starts at login"
+    else
+        warn "liquid-dock isn't installed"
+    fi
+fi
+
+have qdbus6 && qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+
+step "${green}Done.${reset}"
+info "Restart open apps to pick up the Kvantum and GTK styles."
+info "Your previous settings are in $BACKUP"

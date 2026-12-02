@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="16" viewBox="0 0 140 16">
+  <defs>
+    <radialGradient id="faded-body" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#55555f"/>
+      <stop offset="0.35" stop-color="#55555f"/>
+      <stop offset="0.7" stop-color="#55555f"/>
+      <stop offset="1" stop-color="#3a3a42"/>
+    </radialGradient>
+    <linearGradient id="faded-shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="faded-glow" cx="0.5" cy="1" r="0.75">
+      <stop offset="0" stop-color="#7a7a85" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#7a7a85" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="green-body" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#1fc22a"/>
+      <stop offset="0.35" stop-color="#1fc22a"/>
+      <stop offset="0.7" stop-color="#1fc22a"/>
+      <stop offset="1" stop-color="#0f7a17"/>
+    </radialGradient>
+    <linearGradient id="green-shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="green-glow" cx="0.5" cy="1" r="0.75">
+      <stop offset="0" stop-color="#8cf27a" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#8cf27a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="grey-body" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#6b6b78"/>
+      <stop offset="0.35" stop-color="#6b6b78"/>
+      <stop offset="0.7" stop-color="#6b6b78"/>
+      <stop offset="1" stop-color="#3e3e48"/>
+    </radialGradient>
+    <linearGradient id="grey-shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="grey-glow" cx="0.5" cy="1" r="0.75">
+      <stop offset="0" stop-color="#a4a4b0" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#a4a4b0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="active-center" transform="translate(0,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8.4" r="7.4" fill="#000" fill-opacity="0.18"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#green-body)" stroke="#0f7a17" stroke-width="0.5"/>
+    <ellipse cx="8" cy="11.6" rx="4.6" ry="2.6" fill="url(#green-glow)"/>
+    <ellipse cx="8" cy="4.4" rx="4.2" ry="2.5" fill="url(#green-shine)"/>
+    
+    
+  </g>
+  <g id="hover-center" transform="translate(20,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8.4" r="7.4" fill="#000" fill-opacity="0.18"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#green-body)" stroke="#0f7a17" stroke-width="0.5"/>
+    <ellipse cx="8" cy="11.6" rx="4.6" ry="2.6" fill="url(#green-glow)"/>
+    <ellipse cx="8" cy="4.4" rx="4.2" ry="2.5" fill="url(#green-shine)"/>
+    
+    <path d="M5.3 5.3 H8.7 L5.3 8.7 Z M10.7 10.7 H7.3 L10.7 7.3 Z" fill="#0a4a10"/>
+  </g>
+  <g id="pressed-center" transform="translate(40,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8.4" r="7.4" fill="#000" fill-opacity="0.18"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#green-body)" stroke="#0f7a17" stroke-width="0.5"/>
+    <ellipse cx="8" cy="11.6" rx="4.6" ry="2.6" fill="url(#green-glow)"/>
+    <ellipse cx="8" cy="4.4" rx="4.2" ry="2.5" fill="url(#green-shine)"/>
+    <circle cx="8" cy="8" r="7" fill="#000" fill-opacity="0.22"/>
+    <path d="M5.3 5.3 H8.7 L5.3 8.7 Z M10.7 10.7 H7.3 L10.7 7.3 Z" fill="#0a4a10"/>
+  </g>
+  <g id="inactive-center" transform="translate(60,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8.4" r="7.4" fill="#000" fill-opacity="0.18"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#grey-body)" stroke="#3e3e48" stroke-width="0.5"/>
+    <ellipse cx="8" cy="11.6" rx="4.6" ry="2.6" fill="url(#grey-glow)"/>
+    <ellipse cx="8" cy="4.4" rx="4.2" ry="2.5" fill="url(#grey-shine)"/>
+    
+    
+  </g>
+  <g id="hover-inactive-center" transform="translate(80,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8.4" r="7.4" fill="#000" fill-opacity="0.18"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#green-body)" stroke="#0f7a17" stroke-width="0.5"/>
+    <ellipse cx="8" cy="11.6" rx="4.6" ry="2.6" fill="url(#green-glow)"/>
+    <ellipse cx="8" cy="4.4" rx="4.2" ry="2.5" fill="url(#green-shine)"/>
+    
+    <path d="M5.3 5.3 H8.7 L5.3 8.7 Z M10.7 10.7 H7.3 L10.7 7.3 Z" fill="#0a4a10"/>
+  </g>
+  <g id="deactivated-center" transform="translate(100,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8.4" r="7.4" fill="#000" fill-opacity="0.18"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#faded-body)" stroke="#3a3a42" stroke-width="0.5"/>
+    <ellipse cx="8" cy="11.6" rx="4.6" ry="2.6" fill="url(#faded-glow)"/>
+    <ellipse cx="8" cy="4.4" rx="4.2" ry="2.5" fill="url(#faded-shine)"/>
+    
+    
+  </g>
+  <g id="deactivated-inactive-center" transform="translate(120,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8.4" r="7.4" fill="#000" fill-opacity="0.18"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#faded-body)" stroke="#3a3a42" stroke-width="0.5"/>
+    <ellipse cx="8" cy="11.6" rx="4.6" ry="2.6" fill="url(#faded-glow)"/>
+    <ellipse cx="8" cy="4.4" rx="4.2" ry="2.5" fill="url(#faded-shine)"/>
+    
+    
+  </g>
+</svg>
