@@ -32,13 +32,15 @@ Usage: $0 [options]
 
 Installs Liquid Glass Dark into your home directory and switches the desktop to it.
 
-  -y, --yes        Don't ask questions: install missing dependencies, apply the theme
-                   (the panel layout, tweaks and dock still need their own flags)
+  -y, --yes        Don't ask questions: take the default answers (install missing
+                   dependencies, apply the theme, the panel layout and the KWin tweaks;
+                   the dock at login still needs --dock)
       --no-deps    Don't install missing dependencies, only report them
       --no-apply   Only copy the files; pick the theme later in System Settings
       --layout     Also replace your panels with the theme's layout (Liquid Shell top bar)
       --no-layout  Keep your panels as they are
       --tweaks     KWin extras: blur, Magic Lamp, rounded corners settings, faster animations
+      --no-tweaks  Leave your KWin settings as they are
       --dock       Start liquid-dock at login (needs Liquid Shell installed)
       --uninstall  Remove the installed theme files (your current settings stay as they are)
   -h, --help       Show this help
@@ -53,6 +55,7 @@ while (($#)); do
         --layout) LAYOUT=1 ;;
         --no-layout) LAYOUT=0 ;;
         --tweaks) TWEAKS=1 ;;
+        --no-tweaks) TWEAKS=0 ;;
         --dock) DOCK=1 ;;
         --uninstall) UNINSTALL=1 ;;
         -h|--help) usage; exit 0 ;;
@@ -203,10 +206,8 @@ fi
 # --- apply -----------------------------------------------------------------------------------
 if [[ -z "$LAYOUT" ]]; then
     LAYOUT=0
-    if ((!YES)) && [[ -t 0 ]]; then
-        info "The theme's layout replaces ALL your panels and desktop widgets with the top bar."
-        ask "Apply the panel layout too?" n && LAYOUT=1
-    fi
+    info "The theme's layout replaces ALL your panels and desktop widgets with the top bar."
+    ask "Apply the panel layout too?" y && LAYOUT=1
 fi
 
 BACKUP="$CONFIG/liquid-glass-backup/$(date +%Y%m%d-%H%M%S)"
@@ -289,7 +290,7 @@ info "desktop and lock screen"
 
 if [[ -z "$TWEAKS" ]]; then
     TWEAKS=0
-    ((!YES)) && [[ -t 0 ]] && ask "Apply the KWin tweaks too (blur, Magic Lamp, rounded corners, faster animations)?" n && TWEAKS=1
+    ask "Apply the KWin tweaks too (blur, Magic Lamp, rounded corners, faster animations)?" y && TWEAKS=1
 fi
 if ((TWEAKS)); then
     step "KWin tweaks"

@@ -35,16 +35,16 @@ except installing missing dependencies through your package manager. The script:
 5. sets Kvantum, the GTK theme, SF Pro fonts (if installed), the wallpaper on the desktop and the
    lock screen.
 
-It asks before replacing your panels, before the KWin tweaks and before adding the dock to
-autostart. Options:
+It asks before replacing your panels and before the KWin tweaks (Enter, and `-y`, mean yes to
+both), and before adding the dock to autostart. Options:
 
 | Option | |
 |---|---|
-| `-y`, `--yes` | No questions: install missing dependencies and apply (layout, tweaks and dock still need their flags) |
+| `-y`, `--yes` | No questions, take the defaults: install missing dependencies and apply the theme, the panel layout and the KWin tweaks (the dock at login still needs `--dock`) |
 | `--no-deps` | Only report missing dependencies |
 | `--no-apply` | Only copy files; pick the theme later in System Settings → Colors & Themes → Global Theme |
 | `--layout` / `--no-layout` | Replace / keep your panels |
-| `--tweaks` | Blur, Magic Lamp (600 ms), rounded-corner settings, animations 4× faster |
+| `--tweaks` / `--no-tweaks` | Apply / skip blur, Magic Lamp (600 ms), rounded-corner settings, animations 4× faster |
 | `--dock` | Start `liquid-dock` at login |
 | `--uninstall` | Remove the installed theme files (settings stay as they are) |
 
