@@ -115,9 +115,8 @@ find_dir() { # find_dir name dir... -> 0 if <dir>/<name> exists in any
 has_gtk_theme() { find_dir "$GTK_THEME" "$HOME/.themes" "$DATA/themes" /usr/share/themes /usr/local/share/themes; }
 has_icons() { find_dir "$1" "$HOME/.icons" "$DATA/icons" /usr/share/icons /usr/local/share/icons; }
 has_kvantum() { have kvantummanager || [[ -d /usr/share/Kvantum ]]; }
+has_sf_fonts() { have fc-list && fc-list -q "SF Pro Display" && fc-list -q "SF Mono"; }
 
-AUR_HELPER=""
-for h in paru yay; do have "$h" && { AUR_HELPER="$h"; break; }; done
 
 # Clones a WhiteSur repo into a temp dir and runs its installer (user-local install).
 from_git() {
@@ -138,9 +137,12 @@ install_missing() {
     has_gtk_theme || missing+=(whitesur-gtk)
     has_icons "$WHITESUR_ICONS" || missing+=(whitesur-icons)
     has_icons "$CURSORS" || missing+=(whitesur-cursors)
+    has_sf_fonts || missing+=(sf-fonts)
 
     if ((${#missing[@]} == 0)); then info "all present"; return; fi
     info "missing: ${missing[*]}"
+    [[ " ${missing[*]} " == *" sf-fonts "* ]] &&
+        info "(sf-fonts: Apple's SF Pro and SF Mono, AUR apple-sf-fonts; Apple's font licence applies)"
     if ((!DEPS)) || ! ask "Install them now?" y; then
         warn "skipped; the theme will fall back to Breeze for those parts"
         return
@@ -156,14 +158,17 @@ install_missing() {
                 elif have zypper; then sudo zypper install -y kvantum-qt6
                 else warn "install Kvantum with your package manager"; fi ;;
             whitesur-gtk)
-                if [[ -n "$AUR_HELPER" ]]; then "$AUR_HELPER" -S --needed whitesur-gtk-theme
+                if have yay; then yay -S --needed whitesur-gtk-theme
                 else from_git WhiteSur-gtk-theme -c dark; fi ;;
             whitesur-icons)
-                if [[ -n "$AUR_HELPER" ]]; then "$AUR_HELPER" -S --needed whitesur-icon-theme
+                if have yay; then yay -S --needed whitesur-icon-theme
                 else from_git WhiteSur-icon-theme; fi ;;
             whitesur-cursors)
-                if [[ -n "$AUR_HELPER" ]]; then "$AUR_HELPER" -S --needed whitesur-cursor-theme-git
+                if have yay; then yay -S --needed whitesur-cursor-theme-git
                 else from_git WhiteSur-cursors; fi ;;
+            sf-fonts)
+                if have yay; then yay -S --needed apple-sf-fonts
+                else warn "SF fonts: install yay, then apple-sf-fonts from the AUR, or get them from https://developer.apple.com/fonts/"; fi ;;
         esac || warn "installing $m failed"
     done
 }
@@ -172,7 +177,7 @@ step "Checking dependencies"
 install_missing
 
 HAS_SF=0
-if have fc-list && fc-list -q "SF Pro Display" && fc-list -q "SF Mono"; then HAS_SF=1; fi
+has_sf_fonts && HAS_SF=1
 ((HAS_SF)) || warn "SF Pro Display / SF Mono fonts not found; keeping your current fonts"
 
 HAS_SHELL=0

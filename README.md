@@ -8,6 +8,15 @@ can't set by itself.
 
 ## Install
 
+### Prerequisites
+
+KDE Plasma 6. On Arch (CachyOS, or Manjaro, EndeavourOS), `yay`: the installer uses it for
+Apple's SF fonts and for the WhiteSur GTK theme, icons and cursors. Without it (or off Arch) it
+builds WhiteSur from its git repos (needs `git`; their installers can ask for their own build
+tools) and doesn't install the SF fonts.
+
+### Running it
+
 ```sh
 ./install.sh
 ```
@@ -15,8 +24,10 @@ can't set by itself.
 Everything goes into your home directory (`~/.local/share`, `~/.config`); nothing needs root,
 except installing missing dependencies through your package manager. The script:
 
-1. checks for Kvantum and the WhiteSur GTK theme, icons and cursors, and offers to install the
-   missing ones (pacman, or the AUR through `paru`/`yay`; elsewhere from the upstream git repos);
+1. checks for Kvantum, the WhiteSur GTK theme, icons and cursors, and Apple's SF Pro / SF Mono
+   fonts, and offers to install the missing ones (pacman, or the AUR through `yay`;
+   elsewhere from the upstream git repos; the fonts only through `yay`, see
+   [Fonts](#fonts));
 2. copies the theme parts (see below);
 3. backs up your current settings to `~/.config/liquid-glass-backup/<date>/`;
 4. applies the global theme, then sets each part explicitly (a global theme only sets defaults,
@@ -53,7 +64,7 @@ Restart open apps afterwards so they pick up the Kvantum and GTK styles.
 | GTK | WhiteSur-Dark | installed as a dependency |
 | Splash | in the global theme | MacVentura-Dark splash |
 | Wallpaper | `LiquidGlassNight` | Golden Gate at night |
-| Fonts | SF Pro Display 10, SF Mono 10 | not included, used only if installed |
+| Fonts | SF Pro Display 10, SF Mono 10 | not included: AUR `apple-sf-fonts` on Arch, used only if installed |
 
 ### Layout
 
@@ -82,9 +93,18 @@ Apps whose `.desktop` file has an absolute `Icon=` path (Docker Desktop's, for o
 
 `tools/gen-aurorae-buttons.py` regenerates the window buttons.
 
+## Fonts
+
+On Arch (CachyOS, for example) with `yay`, the installer offers to install the AUR package
+[`apple-sf-fonts`](https://aur.archlinux.org/packages/apple-sf-fonts) (`yay -S apple-sf-fonts`),
+which downloads the fonts from Apple's developer site when it's built. Elsewhere, get SF Pro and
+SF Mono from <https://developer.apple.com/fonts/> yourself; the installer uses them if
+`fc-list` finds "SF Pro Display" and "SF Mono", and keeps your current fonts otherwise.
+
 ## Licences
 
 The theme parts derived from Vince Liuice's MacVentura/McMojave themes and from Silver Gate 27 are
 GPL-3.0, like this repository (see `LICENSE`). The app icons in `icons-src/` reproduce other
 companies' logos and the wallpaper is someone else's artwork; check their terms before
-publishing this repository. Apple's SF fonts are not included.
+publishing this repository. Apple's SF fonts are not included; the installer only offers to
+install them through the AUR package, and Apple's font licence applies to them.
