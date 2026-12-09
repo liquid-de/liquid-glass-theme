@@ -298,13 +298,12 @@ if ((TWEAKS)); then
     kwrite --file kwinrc --group Plugins --key magiclampEnabled true
     kwrite --file kwinrc --group Effect-magiclamp --key AnimationDuration 600
     kwrite --file kdeglobals --group KDE --key AnimationDurationFactor 0.25
-    kwrite --file kwinrc --group Round-Corners --key Size 30
-    kwrite --file kwinrc --group Round-Corners --key InactiveCornerRadius 30
-    kwrite --file kwinrc --group Round-Corners --key InactiveShadowSize 60
-    kwrite --file kwinrc --group Round-Corners --key InactiveShadowAlpha 147
-    kwrite --file kwinrc --group Round-Corners --key UseNativeDecorationShadows false
-    if ! compgen -G '/usr/lib*/qt6/plugins/kwin/effects/plugins/kwin4_effect_shapecorners.so' >/dev/null; then
-        info "rounded corners need KDE-Rounded-Corners (AUR: kwin-effect-rounded-corners-git)"
+    # Rounded corners and window shadows come from Liquid Rounded Corners (its defaults match
+    # macOS Tahoe); the older KDE Rounded Corners effect would round the same windows twice.
+    kwrite --file kwinrc --group Plugins --key liquidroundedcornersEnabled true
+    kwrite --file kwinrc --group Plugins --key kwin4_effect_shapecornersEnabled false
+    if ! compgen -G '/usr/lib*/qt6/plugins/kwin/effects/plugins/liquidroundedcorners.so' >/dev/null; then
+        info "rounded corners need Liquid Rounded Corners (github.com/liquid-de/liquid-rounded-corners)"
     fi
     info "blur, Magic Lamp, rounded corners, animations 4x faster"
 fi
