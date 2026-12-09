@@ -1,10 +1,12 @@
-# Liquid Glass Dark (KDE Plasma 6 global theme)
+# Liquid Glass (KDE Plasma 6 global themes, dark and light)
 
-A dark, macOS-style global theme made to go with
+A dark and a light macOS-style global theme made to go with
 [Liquid Shell](../liquid-shell) (the liquid glass dock and top bar). It packages the desktop look
 that was put together by hand: the colours, Kvantum widget style, Plasma style, window decoration,
 app icons, wallpaper and splash, plus GTK, fonts and a few KWin settings that a global theme
 can't set by itself.
+
+Plasma can switch between the two by time of day (see [Light and dark mode](#light-and-dark-mode)).
 
 ## Install
 
@@ -40,12 +42,13 @@ both), and before adding the dock to autostart. Options:
 
 | Option | |
 |---|---|
-| `-y`, `--yes` | No questions, take the defaults: install missing dependencies and apply the theme, the panel layout and the KWin tweaks (the dock at login still needs `--dock`) |
+| `-y`, `--yes` | No questions, take the defaults: install missing dependencies and apply the theme, the panel layout, the KWin tweaks and automatic light/dark switching (the dock at login still needs `--dock`) |
 | `--no-deps` | Only report missing dependencies |
 | `--no-apply` | Only copy files; pick the theme later in System Settings → Colors & Themes → Global Theme |
 | `--layout` / `--no-layout` | Replace / keep your panels |
 | `--tweaks` / `--no-tweaks` | Apply / skip blur, Magic Lamp (600 ms), rounded-corner settings, animations 4× faster |
 | `--dock` | Start `liquid-dock` at login |
+| `--auto-mode` / `--no-auto-mode` | Switch between Light and Dark by time of day / stay on Dark |
 | `--uninstall` | Remove the installed theme files (settings stay as they are) |
 
 Restart open apps afterwards so they pick up the Kvantum and GTK styles.
@@ -54,17 +57,32 @@ Restart open apps afterwards so they pick up the Kvantum and GTK styles.
 
 | Part | Name | Based on |
 |---|---|---|
-| Global theme | `com.github.marakusa.liquidglass-dark` | — |
-| Colours | `LiquidGlassDark` | SilverGate 27 Dark (Dharam Dhurandhar), as tuned in `kdeglobals` |
-| Plasma style | `LiquidGlass-Dark` | MacVentura-Dark (Vince Liuice) |
-| Window decoration (Aurorae) | `LiquidGlass-Dark` | McMojave (Vince Liuice) with glossy "Golden Gate" buttons, buttons on the left, no side borders |
-| Widget style (Kvantum) | `LiquidGlass` / `LiquidGlassDark` | KSilverGate / MacVentura Kvantum (Vince Liuice) |
-| Icons | `LiquidGlass` | Custom app icons in `icons-src/`, inherits WhiteSur-dark for everything else |
+| Global theme | `com.github.marakusa.liquidglass-dark` / `-light` | — |
+| Colours | `LiquidGlassDark` / `LiquidGlassLight` | SilverGate 27 Dark (Dharam Dhurandhar), as tuned in `kdeglobals`; Light from MacVentura Light (Vince Liuice) with the same accent |
+| Plasma style | `LiquidGlass-Dark` / `LiquidGlass-Light` | MacVentura-Dark (Vince Liuice). Light holds only the recoloured backgrounds, tooltips and buttons and falls back to Dark for the rest, which follows the colour scheme |
+| Window decoration (Aurorae) | `LiquidGlass-Dark` / `LiquidGlass-Light` | McMojave (Vince Liuice) with a flat title bar (`#363636`, or white in Light) and flat traffic-light buttons, buttons on the left, no side borders |
+| Widget style (Kvantum) | `LiquidGlass` (light) with `LiquidGlassDark` beside it | KSilverGate / MacVentura Kvantum (Vince Liuice). The `kvantum` widget style uses the light one, `kvantum-dark` the dark one |
+| Icons | `LiquidGlass` / `LiquidGlass-Light` | Custom app icons in `icons-src/`, inherits WhiteSur-dark (or WhiteSur-light) for everything else |
 | Cursors | WhiteSur-cursors | installed as a dependency |
-| GTK | WhiteSur-Dark | installed as a dependency |
+| GTK | WhiteSur-Dark / WhiteSur-Light | installed as a dependency; switched by `liquid-glass-gtk-sync` |
 | Splash | in the global theme | MacVentura-Dark splash |
 | Wallpaper | `LiquidGlassNight` | Golden Gate at night |
 | Fonts | SF Pro Display 10, SF Mono 10 | not included: AUR `apple-sf-fonts` on Arch, used only if installed |
+
+### Light and dark mode
+
+Both global themes are installed, and the installer registers them as Plasma's light and dark
+themes (`DefaultLightLookAndFeel` / `DefaultDarkLookAndFeel` in `kdeglobals`). With automatic
+switching on (it asks; `--auto-mode`), Plasma moves between them by time of day; change the
+times, or turn it off, in System Settings → Colors & Themes → Global Theme. Without it, pick
+Liquid Glass Light or Dark there by hand.
+
+A global theme can't change the GTK theme, so the installer also starts `liquid-glass-gtk-sync`
+at login (`~/.local/bin`, `~/.config/autostart`). It watches for the colour scheme changing and
+sets WhiteSur-Light or WhiteSur-Dark to match; with any other colour scheme it does nothing.
+Restart Qt and GTK apps after a switch if they don't follow by themselves.
+
+Both modes use the same wallpaper and splash.
 
 ### Layout
 
@@ -91,7 +109,14 @@ That renders `icons/LiquidGlass/apps/<size>/` at 16–256 px (aliases are symlin
 Apps whose `.desktop` file has an absolute `Icon=` path (Docker Desktop's, for one, or a copy in
 `~/.local/share/applications` edited to point at an image) ignore the icon theme.
 
-`tools/gen-aurorae-buttons.py` regenerates the window buttons.
+`./tools/build-icons.sh` also writes `icons/LiquidGlass-Light`, which links to the same app icons.
+
+`tools/gen-aurorae-buttons.py` regenerates the window buttons:
+
+```sh
+./tools/gen-aurorae-buttons.py aurorae/LiquidGlass-Dark
+./tools/gen-aurorae-buttons.py aurorae/LiquidGlass-Light --light
+```
 
 ## Fonts
 

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Keeps the GTK theme in step with Liquid Glass light/dark mode.
+#
+# A global theme can't set the GTK theme, so when Plasma switches between Liquid Glass Light and
+# Dark (by hand or automatically by time of day), GTK 3 apps would keep the old one. This watches
+# for colour scheme changes and sets WhiteSur-Light or WhiteSur-Dark to match. It does nothing
+# while another colour scheme is in use. The installer starts it at login.
+set -uo pipefail
+
+last=""
+
+apply() {
+    local scheme gtk dark
+    scheme="$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)"
+    case "$scheme" in
+        LiquidGlassLight) gtk=WhiteSur-Light dark=false ;;
+        LiquidGlassDark) gtk=WhiteSur-Dark dark=true ;;
+        *) return ;;
+    esac
+    [[ "$gtk" == "$last" ]] && return
+    last="$gtk"
+    for v in 3.0 4.0; do
+        kwriteconfig6 --file "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-$v/settings.ini" \
+            --group Settings --key gtk-application-prefer-dark-theme "$dark"
+    done
+    qdbus6 org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "$gtk" >/dev/null 2>&1 || true
+}
+
+apply
+# KConfig announces every change written with --notify (as Plasma does) on the session bus.
+dbus-monitor --session \
+    "type='signal',interface='org.kde.kconfig.notify',member='ConfigChanged',path='/kdeglobals'" |
+    while read -r line; do
+        [[ "$line" == *member=ConfigChanged* ]] && apply
+    done

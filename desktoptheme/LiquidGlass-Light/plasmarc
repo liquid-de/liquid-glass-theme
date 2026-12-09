@@ -1,0 +1,16 @@
+[Settings]
+FallbackTheme=LiquidGlass-Dark
+
+[Wallpaper]
+defaultWallpaperTheme=LiquidGlassNight
+defaultFileSuffix=.jpg
+defaultWidth=7396
+defaultHeight=3900
+
+[ContrastEffect]
+enabled=true
+contrast=0.2
+saturation=10
+
+[AdaptiveTransparency]
+enabled=true

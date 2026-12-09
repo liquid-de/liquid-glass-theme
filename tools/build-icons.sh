@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Builds the "LiquidGlass" icon theme (icons/LiquidGlass) from icons-src/ and icons-src/icons.map.
 # It holds only the custom app icons and inherits everything else from WhiteSur-dark.
+# "LiquidGlass-Light" (icons/LiquidGlass-Light) shares those app icons through a symlink and
+# inherits from WhiteSur-light, whose symbolic icons are dark, for light mode.
 # Needs ImageMagick 7 (magick). Run it again after adding an icon or a name to icons.map.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT/icons-src"
 OUT="$ROOT/icons/LiquidGlass"
+OUT_LIGHT="$ROOT/icons/LiquidGlass-Light"
 SIZES=(16 22 24 32 48 64 96 128 256)
 
 command -v magick >/dev/null || { echo "build-icons: ImageMagick 7 (magick) is required" >&2; exit 1; }
@@ -34,11 +37,12 @@ while read -r file names; do
     echo "$file -> ${names[*]}"
 done <"$SRC/icons.map"
 
-{
+# index_theme name comment inherits
+index_theme() {
     echo "[Icon Theme]"
-    echo "Name=Liquid Glass"
-    echo "Comment=Custom macOS-style app icons on top of WhiteSur-dark"
-    echo "Inherits=WhiteSur-dark,breeze-dark,hicolor"
+    echo "Name=$1"
+    echo "Comment=$2"
+    echo "Inherits=$3"
     echo "Example=utilities-terminal"
     echo "DesktopDefault=48"
     echo "PanelDefault=48"
@@ -50,6 +54,15 @@ done <"$SRC/icons.map"
         echo "Context=Applications"
         echo "Type=Fixed"
     done
-} >"$OUT/index.theme"
+}
 
-echo "Built $OUT"
+index_theme "Liquid Glass" "Custom macOS-style app icons on top of WhiteSur-dark" \
+    "WhiteSur-dark,breeze-dark,hicolor" >"$OUT/index.theme"
+
+rm -rf -- "$OUT_LIGHT"
+mkdir -p "$OUT_LIGHT"
+ln -s ../LiquidGlass/apps "$OUT_LIGHT/apps"
+index_theme "Liquid Glass Light" "Custom macOS-style app icons on top of WhiteSur-light" \
+    "WhiteSur-light,breeze,hicolor" >"$OUT_LIGHT/index.theme"
+
+echo "Built $OUT and $OUT_LIGHT"

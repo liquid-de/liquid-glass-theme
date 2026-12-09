@@ -72,11 +72,11 @@
     <linearGradient
        id="headerbar">
       <stop
-         style="stop-color:#434343;stop-opacity:1"
+         style="stop-color:#363636;stop-opacity:1"
          offset="0"
          id="stop4142" />
       <stop
-         style="stop-color:#3d3d3d;stop-opacity:1"
+         style="stop-color:#363636;stop-opacity:1"
          offset="1"
          id="stop4144" />
     </linearGradient>
@@ -381,7 +381,7 @@
          inkscape:connector-curvature="0"
          id="path992"
          d="m 576,121 v 86 h 29 v -86 z"
-         style="opacity:1;fill:#3e3e3e;fill-opacity:1;stroke:none" />
+         style="opacity:1;fill:#363636;fill-opacity:1;stroke:none" />
     </g>
     <g
        transform="translate(-1453.4451,-465.21909)"
@@ -534,7 +534,7 @@
          transform="translate(0,140)" />
     </g>
     <path
-       style="opacity:1;fill:#3e3e3e;fill-opacity:1;stroke:none"
+       style="opacity:1;fill:#363636;fill-opacity:1;stroke:none"
        d="m 110,206 v 86 h 145 v -86 z"
        id="decoration-center"
        inkscape:connector-curvature="0"
@@ -583,7 +583,7 @@
          style="opacity:0.85;fill:#000000;fill-opacity:1;stroke:none"
          inkscape:connector-curvature="0" />
       <path
-         style="opacity:1;fill:#3e3e3e;fill-opacity:1;stroke:none"
+         style="opacity:1;fill:#363636;fill-opacity:1;stroke:none"
          d="m 576,121 v 86 h 29 v -86 z"
          id="path6339-9"
          inkscape:connector-curvature="0"

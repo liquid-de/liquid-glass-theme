@@ -5,7 +5,7 @@ ColorScheme=LiquidGlassDark
 Theme=LiquidGlass
 
 [kdeglobals][KDE]
-widgetStyle=kvantum
+widgetStyle=kvantum-dark
 
 [kcminputrc][Mouse]
 cursorTheme=WhiteSur-cursors

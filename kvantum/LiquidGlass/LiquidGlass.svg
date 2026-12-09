@@ -3370,33 +3370,33 @@
      d="m 28,761 h 4 v 4 c 0,0 -4,0.015 -4,-4 z" />
   <path
      inkscape:connector-curvature="0"
-     style="fill:#f5f5f5;fill-opacity:1;stroke-width:0.99999994;opacity:1"
+     style="fill:#f6f6f6;fill-opacity:1;stroke-width:0.99999994;opacity:1"
      id="menubar-normal-inactive"
      d="m 443.14961,361.9567 h 20 v 20.00002 h -20 z" />
   <path
      inkscape:connector-curvature="0"
-     style="fill:#f5f5f5;fill-opacity:1;stroke-width:0.99999994;opacity:1"
+     style="fill:#f6f6f6;fill-opacity:1;stroke-width:0.99999994;opacity:1"
      id="menubar-normal-inactive-left"
      d="m 443.14961,361.9567 v 20.00002 H 438.1496 V 361.9567 Z" />
   <path
      inkscape:connector-curvature="0"
-     style="fill:#f5f5f5;fill-opacity:1;stroke-width:0.99999994;opacity:1"
+     style="fill:#f6f6f6;fill-opacity:1;stroke-width:0.99999994;opacity:1"
      id="menubar-normal-inactive-topleft"
      d="m 443.14961,356.95669 v 5.00001 h -5.00001 v -5.00001 z" />
   <path
      inkscape:connector-curvature="0"
-     style="fill:#f5f5f5;fill-opacity:1;stroke-width:0.99999994;opacity:1"
+     style="fill:#f6f6f6;fill-opacity:1;stroke-width:0.99999994;opacity:1"
      id="menubar-normal-inactive-top"
      d="m 443.14961,356.95669 h 20 v 5.00001 h -20 z" />
   <path
      d="m 468.1496,361.9567 v 20.00002 h -5 V 361.9567 Z"
      id="menubar-normal-inactive-right"
-     style="fill:#f5f5f5;fill-opacity:1;stroke-width:0.99999994;opacity:1"
+     style="fill:#f6f6f6;fill-opacity:1;stroke-width:0.99999994;opacity:1"
      inkscape:connector-curvature="0" />
   <path
      d="m 468.1496,356.95669 v 5.00001 h -5 v -5.00001 z"
      id="menubar-normal-inactive-topright"
-     style="fill:#f5f5f5;fill-opacity:1;stroke-width:0.99999994;opacity:1"
+     style="fill:#f6f6f6;fill-opacity:1;stroke-width:0.99999994;opacity:1"
      inkscape:connector-curvature="0" />
   <g
      transform="translate(38.149618,-0.04331189)"
@@ -3706,15 +3706,15 @@
   <path
      id="toolbar-normal-inactive"
      d="M 494.99984,305.00005 V 329 h 32.00029 v -24 c 0,0 -27.22181,4e-5 -32.00029,5e-5 z"
-     style="fill:#f2f2f2" />
+     style="fill:#f6f6f6" />
   <path
      id="toolbar-normal-inactive-left"
      d="m 463.00014,305 v 2.22227 0 V 329 h 31.99999 v -21.77773 l 10e-6,-1.22227 -3e-4,-0.99995 z"
-     style="fill:#f2f2f2" />
+     style="fill:#f6f6f6" />
   <path
      id="toolbar-normal-inactive-right"
      d="m 527.00014,305 v 2.22227 0 V 329 h 32 V 307.22227 306 305 Z"
-     style="fill:#f2f2f2" />
+     style="fill:#f6f6f6" />
   <g
      style="opacity:0;fill:#000000;fill-rule:evenodd;stroke:none"
      id="tbutton-separator-bottom"
@@ -3878,15 +3878,15 @@
   <path
      id="toolbar-normal-inactive-top"
      d="m 495,301 v 4 h 32.00029 v -4 c 0,0 -27.22181,0 -32.00029,0 z"
-     style="fill:#f2f2f2" />
+     style="fill:#f6f6f6" />
   <path
      id="toolbar-normal-inactive-topleft"
      d="m 463,301 3e-4,0.37036 v 0 V 305 h 32 v -3.62964 L 495,301 Z"
-     style="fill:#f2f2f2" />
+     style="fill:#f6f6f6" />
   <path
      id="toolbar-normal-inactive-topright"
      d="m 527,301 3e-4,0.37036 v 0 V 305 h 32 L 559,301 Z"
-     style="fill:#f2f2f2" />
+     style="fill:#f6f6f6" />
   <path
      d="m 490,359 h 20 v 6 h -20 z"
      id="path2408"

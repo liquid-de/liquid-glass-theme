@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            { "Name": "Marakusa" },
+            { "Name": "Vince Liuice", "Email": "vinceliuice@hotmail.com" }
+        ],
+        "Category": "Plasma 6.0 theme",
+        "Description": "Liquid Glass Light Plasma style: the light surfaces on top of Liquid Glass Dark (falls back to it for everything else), based on MacVentura by Vince Liuice",
+        "EnabledByDefault": true,
+        "Id": "LiquidGlass-Light",
+        "License": "GPL-3.0",
+        "Name": "Liquid Glass Light",
+        "Version": "1.0.0",
+        "Website": "https://github.com/vinceliuice/MacVentura-kde"
+    },
+    "X-Plasma-API": "5.0"
+}

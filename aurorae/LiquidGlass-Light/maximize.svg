@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="16" viewBox="0 0 140 16">
+  <g id="active-center" transform="translate(0,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8" r="7.2" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
+  </g>
+  <g id="hover-center" transform="translate(20,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8" r="7.2" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
+    <path d="M5.6 4.8 H11.2 V10.4 Z M4.8 5.6 L10.4 11.2 H4.8 Z" fill="#0b650d"/>
+  </g>
+  <g id="pressed-center" transform="translate(40,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8" r="7.2" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
+    <circle cx="8" cy="8" r="7.2" fill="#000" fill-opacity="0.2"/>
+    <path d="M5.6 4.8 H11.2 V10.4 Z M4.8 5.6 L10.4 11.2 H4.8 Z" fill="#0b650d"/>
+  </g>
+  <g id="inactive-center" transform="translate(60,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8" r="7.2" fill="#d4d4d8" stroke="#c2c2c6" stroke-width="0.8"/>
+  </g>
+  <g id="hover-inactive-center" transform="translate(80,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8" r="7.2" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
+    <path d="M5.6 4.8 H11.2 V10.4 Z M4.8 5.6 L10.4 11.2 H4.8 Z" fill="#0b650d"/>
+  </g>
+  <g id="deactivated-center" transform="translate(100,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8" r="7.2" fill="#e4e4e7" stroke="#d4d4d8" stroke-width="0.8"/>
+  </g>
+  <g id="deactivated-inactive-center" transform="translate(120,0)">
+    <rect width="16" height="16" fill="none" opacity="0"/>
+    <circle cx="8" cy="8" r="7.2" fill="#e4e4e7" stroke="#d4d4d8" stroke-width="0.8"/>
+  </g>
+</svg>

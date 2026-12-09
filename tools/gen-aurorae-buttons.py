@@ -1,31 +1,44 @@
 #!/usr/bin/env python3
-"""Generate glossy macOS-style Aurorae button SVGs (Golden Gate look)."""
+"""Generate flat macOS-style traffic-light Aurorae button SVGs.
+
+Usage: gen-aurorae-buttons.py OUT_DIR [--light]
+
+Each SVG is a 140x16 strip of seven 16x16 states, 20 px apart. --light gives the
+greys used on inactive and disabled buttons a light-mode palette; the red, yellow and
+green buttons are the same in both modes.
+"""
 import os, sys
 
-OUT = sys.argv[1]
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+if len(args) != 1:
+    sys.exit(__doc__)
+OUT = args[0]
+LIGHT = "--light" in sys.argv
 os.makedirs(OUT, exist_ok=True)
 
-# (base, light, dark/rim, glyph colour)
+# (fill, ring)
 PALETTES = {
-    "red":    ("#f2272c", "#ff8a7a", "#a3101a", "#5c0a0d"),
-    "yellow": ("#ffbb00", "#ffe680", "#b07800", "#6b4200"),
-    "green":  ("#1fc22a", "#8cf27a", "#0f7a17", "#0a4a10"),
-    "grey":   ("#6b6b78", "#a4a4b0", "#3e3e48", "#2a2a30"),
-    "faded":  ("#55555f", "#7a7a85", "#3a3a42", "#2a2a30"),
+    "red":    ("#ff5f57", "#e0443e"),
+    "yellow": ("#ffbd2e", "#dea123"),
+    "green":  ("#28c840", "#1aab29"),
+    # inactive window / disabled button
+    "grey":   ("#d4d4d8", "#c2c2c6") if LIGHT else ("#5a5a64", "#46464f"),
+    "faded":  ("#e4e4e7", "#d4d4d8") if LIGHT else ("#44444c", "#38383f"),
 }
 
 GLYPHS = {
-    "close":    '<path d="M5.4 5.4 L10.6 10.6 M10.6 5.4 L5.4 10.6" stroke="{c}" stroke-width="1.25" stroke-linecap="round" fill="none"/>',
-    "minimize": '<path d="M4.8 8 H11.2" stroke="{c}" stroke-width="1.35" stroke-linecap="round" fill="none"/>',
-    # macOS full-screen arrows: two triangles pointing out
-    "maximize": '<path d="M5.3 5.3 H8.7 L5.3 8.7 Z M10.7 10.7 H7.3 L10.7 7.3 Z" fill="{c}"/>',
-    # restore: triangles pointing in
-    "restore":  '<path d="M7.6 7.6 H4.2 L7.6 4.2 Z M8.4 8.4 H11.8 L8.4 11.8 Z" fill="{c}"/>',
+    # an X with square ends
+    "close":    '<path d="M5.2 5.2 L10.8 10.8 M10.8 5.2 L5.2 10.8" stroke="#8f0f0a" stroke-width="1.4" fill="none"/>',
+    "minimize": '<rect x="4.6" y="7.3" width="6.8" height="1.4" fill="#985712"/>',
+    # a square split along its top-left to bottom-right diagonal
+    "maximize": '<path d="M5.6 4.8 H11.2 V10.4 Z M4.8 5.6 L10.4 11.2 H4.8 Z" fill="#0b650d"/>',
+    # two triangles pointing in at the centre
+    "restore":  '<path d="M8.7 7.3 V4.2 L11.8 7.3 Z M7.3 8.7 V11.8 L4.2 8.7 Z" fill="#0b650d"/>',
 }
 
 BUTTON_COLOUR = {"close": "red", "minimize": "yellow", "maximize": "green", "restore": "green"}
 
-# state -> (palette key, show glyph, pressed)
+# state -> (palette key or None for the button's own colour, show glyph, pressed)
 STATES = [
     ("active-center",               None,    False, False),
     ("hover-center",                None,    True,  False),
@@ -37,54 +50,32 @@ STATES = [
 ]
 
 
-def defs(key, pal):
-    base, light, dark, _ = PALETTES[pal]
-    return f'''
-    <radialGradient id="{key}-body" cx="0.5" cy="0.5" r="0.6">
-      <stop offset="0" stop-color="{base}"/>
-      <stop offset="0.35" stop-color="{base}"/>
-      <stop offset="0.7" stop-color="{base}"/>
-      <stop offset="1" stop-color="{dark}"/>
-    </radialGradient>
-    <linearGradient id="{key}-shine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="{key}-glow" cx="0.5" cy="1" r="0.75">
-      <stop offset="0" stop-color="{light}" stop-opacity="0.3"/>
-      <stop offset="1" stop-color="{light}" stop-opacity="0"/>
-    </radialGradient>'''
-
-
 def button(key, pal, glyph, pressed, x):
-    _, _, dark, gcol = PALETTES[pal]
-    dim = '<circle cx="8" cy="8" r="7" fill="#000" fill-opacity="0.22"/>' if pressed else ""
-    g = GLYPHS[glyph].format(c=gcol) if glyph else ""
-    return f'''
-  <g id="{key}" transform="translate({x},0)">
-    <rect width="16" height="16" fill="none" opacity="0"/>
-    <circle cx="8" cy="8.4" r="7.4" fill="#000" fill-opacity="0.18"/>
-    <circle cx="8" cy="8" r="7.2" fill="url(#{pal}-body)" stroke="{dark}" stroke-width="0.5"/>
-    <ellipse cx="8" cy="11.6" rx="4.6" ry="2.6" fill="url(#{pal}-glow)"/>
-    <ellipse cx="8" cy="4.4" rx="4.2" ry="2.5" fill="url(#{pal}-shine)"/>
-    {dim}
-    {g}
-  </g>'''
+    fill, ring = PALETTES[pal]
+    lines = [
+        f'  <g id="{key}" transform="translate({x},0)">',
+        '    <rect width="16" height="16" fill="none" opacity="0"/>',
+        f'    <circle cx="8" cy="8" r="7.2" fill="{fill}" stroke="{ring}" stroke-width="0.8"/>',
+    ]
+    if pressed:
+        lines.append('    <circle cx="8" cy="8" r="7.2" fill="#000" fill-opacity="0.2"/>')
+    if glyph:
+        lines.append("    " + GLYPHS[glyph])
+    lines.append("  </g>")
+    return "\n".join(lines)
 
 
-for name, glyph in GLYPHS.items():
+for name in GLYPHS:
     colour = BUTTON_COLOUR[name]
-    used = sorted({colour, "grey", "faded"})
-    parts = []
-    for i, (sid, pal, show, pressed) in enumerate(STATES):
-        parts.append(button(sid, pal or colour, name if show else None, pressed, i * 20))
+    parts = [button(sid, pal or colour, name if show else None, pressed, i * 20)
+             for i, (sid, pal, show, pressed) in enumerate(STATES)]
     width = len(STATES) * 20
-    svg = f'''<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="16" viewBox="0 0 {width} 16">
-  <defs>{"".join(defs(p, p) for p in used)}
-  </defs>{"".join(parts)}
-</svg>
-'''
+    svg = "\n".join([
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="16" viewBox="0 0 {width} 16">',
+        *parts,
+        "</svg>",
+    ]) + "\n"
     with open(os.path.join(OUT, f"{name}.svg"), "w") as f:
         f.write(svg)
-    print("wrote", name)
+    print("wrote", os.path.join(OUT, f"{name}.svg"))

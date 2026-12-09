@@ -1,40 +1,52 @@
 #!/usr/bin/env bash
-# Liquid Glass Dark: installs the global theme and its parts for the current user, then applies it.
+# Liquid Glass: installs the Dark and Light global themes and their parts for the current user,
+# then applies Dark (and, if you like, automatic switching between the two).
 # Run ./install.sh --help for the options.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 LNF_ID="com.github.marakusa.liquidglass-dark"
+LNF_LIGHT_ID="com.github.marakusa.liquidglass-light"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # source in this repo -> destination
 declare -A DEST=(
     ["look-and-feel/$LNF_ID"]="$DATA/plasma/look-and-feel/$LNF_ID"
+    ["look-and-feel/$LNF_LIGHT_ID"]="$DATA/plasma/look-and-feel/$LNF_LIGHT_ID"
     ["desktoptheme/LiquidGlass-Dark"]="$DATA/plasma/desktoptheme/LiquidGlass-Dark"
+    ["desktoptheme/LiquidGlass-Light"]="$DATA/plasma/desktoptheme/LiquidGlass-Light"
     ["aurorae/LiquidGlass-Dark"]="$DATA/aurorae/themes/LiquidGlass-Dark"
+    ["aurorae/LiquidGlass-Light"]="$DATA/aurorae/themes/LiquidGlass-Light"
     ["color-schemes/LiquidGlassDark.colors"]="$DATA/color-schemes/LiquidGlassDark.colors"
+    ["color-schemes/LiquidGlassLight.colors"]="$DATA/color-schemes/LiquidGlassLight.colors"
     ["kvantum/LiquidGlass"]="$CONFIG/Kvantum/LiquidGlass"
     ["icons/LiquidGlass"]="$DATA/icons/LiquidGlass"
+    ["icons/LiquidGlass-Light"]="$DATA/icons/LiquidGlass-Light"
     ["wallpapers/LiquidGlassNight"]="$DATA/wallpapers/LiquidGlassNight"
 )
 
 GTK_THEME="WhiteSur-Dark"
+GTK_THEME_LIGHT="WhiteSur-Light"
 WHITESUR_ICONS="WhiteSur-dark"
+WHITESUR_ICONS_LIGHT="WhiteSur-light"
+# Switches the GTK theme with light/dark mode (a global theme can't); started at login.
+GTK_SYNC="$HOME/.local/bin/liquid-glass-gtk-sync"
+GTK_SYNC_AUTOSTART="$CONFIG/autostart/liquid-glass-gtk-sync.desktop"
 CURSORS="WhiteSur-cursors"
 WALLPAPER="$DATA/wallpapers/LiquidGlassNight/contents/images/7396x3900.jpg"
 
-YES=0 DEPS=1 APPLY=1 LAYOUT="" TWEAKS="" DOCK="" UNINSTALL=0
+YES=0 DEPS=1 APPLY=1 LAYOUT="" TWEAKS="" DOCK="" AUTO="" UNINSTALL=0
 
 usage() {
     cat <<EOF
 Usage: $0 [options]
 
-Installs Liquid Glass Dark into your home directory and switches the desktop to it.
+Installs Liquid Glass Dark and Light into your home directory and switches the desktop to Dark.
 
   -y, --yes        Don't ask questions: take the default answers (install missing
-                   dependencies, apply the theme, the panel layout and the KWin tweaks;
-                   the dock at login still needs --dock)
+                   dependencies, apply the theme, the panel layout, the KWin tweaks and
+                   automatic light/dark switching; the dock at login still needs --dock)
       --no-deps    Don't install missing dependencies, only report them
       --no-apply   Only copy the files; pick the theme later in System Settings
       --layout     Also replace your panels with the theme's layout (Liquid Shell top bar)
@@ -42,6 +54,8 @@ Installs Liquid Glass Dark into your home directory and switches the desktop to 
       --tweaks     KWin extras: blur, Magic Lamp, rounded corners settings, faster animations
       --no-tweaks  Leave your KWin settings as they are
       --dock       Start liquid-dock at login (needs Liquid Shell installed)
+      --auto-mode  Switch between Light and Dark automatically by time of day
+      --no-auto-mode  Stay on Dark (Light is still installed and can be picked by hand)
       --uninstall  Remove the installed theme files (your current settings stay as they are)
   -h, --help       Show this help
 EOF
@@ -57,6 +71,8 @@ while (($#)); do
         --tweaks) TWEAKS=1 ;;
         --no-tweaks) TWEAKS=0 ;;
         --dock) DOCK=1 ;;
+        --auto-mode) AUTO=1 ;;
+        --no-auto-mode) AUTO=0 ;;
         --uninstall) UNINSTALL=1 ;;
         -h|--help) usage; exit 0 ;;
         *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
@@ -89,7 +105,8 @@ remove_ours() {
     local path="$1"
     [[ -n "$path" && "$path" == "$HOME"/* ]] || { echo "refusing to remove '$path'" >&2; exit 1; }
     case "$(basename -- "$path")" in
-        "$LNF_ID"|LiquidGlass|LiquidGlass-Dark|LiquidGlassDark.colors|LiquidGlassNight) ;;
+        "$LNF_ID"|"$LNF_LIGHT_ID"|LiquidGlass|LiquidGlass-Dark|LiquidGlass-Light|LiquidGlassDark.colors|\
+        LiquidGlassLight.colors|LiquidGlassNight) ;;
         *) echo "refusing to remove '$path'" >&2; exit 1 ;;
     esac
     rm -rf -- "$path"
@@ -97,11 +114,16 @@ remove_ours() {
 
 # ---------------------------------------------------------------------------------------------
 if ((UNINSTALL)); then
-    step "Removing Liquid Glass Dark"
+    step "Removing Liquid Glass"
     for src in "${!DEST[@]}"; do
         dst="${DEST[$src]}"
-        if [[ -e "$dst" ]]; then remove_ours "$dst"; info "removed $dst"; fi
+        if [[ -e "$dst" || -L "$dst" ]]; then remove_ours "$dst"; info "removed $dst"; fi
     done
+    pkill -f "$GTK_SYNC" 2>/dev/null || true
+    for f in "$GTK_SYNC" "$GTK_SYNC_AUTOSTART"; do
+        if [[ -e "$f" ]]; then rm -f -- "$f"; info "removed $f"; fi
+    done
+    kwriteconfig6 --file kdeglobals --group KDE --key AutomaticLookAndFeel false
     info "Your settings still point at the theme. Pick another global theme in System Settings."
     exit 0
 fi
@@ -115,7 +137,9 @@ find_dir() { # find_dir name dir... -> 0 if <dir>/<name> exists in any
     local name="$1"; shift
     local d; for d in "$@"; do [[ -d "$d/$name" ]] && return 0; done; return 1
 }
-has_gtk_theme() { find_dir "$GTK_THEME" "$HOME/.themes" "$DATA/themes" /usr/share/themes /usr/local/share/themes; }
+has_gtk_theme() { # has_gtk_theme [name], default the dark one
+    find_dir "${1:-$GTK_THEME}" "$HOME/.themes" "$DATA/themes" /usr/share/themes /usr/local/share/themes
+}
 has_icons() { find_dir "$1" "$HOME/.icons" "$DATA/icons" /usr/share/icons /usr/local/share/icons; }
 has_kvantum() { have kvantummanager || [[ -d /usr/share/Kvantum ]]; }
 has_sf_fonts() { have fc-list && fc-list -q "SF Pro Display" && fc-list -q "SF Mono"; }
@@ -137,8 +161,8 @@ from_git() {
 install_missing() {
     local missing=()
     has_kvantum || missing+=(kvantum)
-    has_gtk_theme || missing+=(whitesur-gtk)
-    has_icons "$WHITESUR_ICONS" || missing+=(whitesur-icons)
+    { has_gtk_theme && has_gtk_theme "$GTK_THEME_LIGHT"; } || missing+=(whitesur-gtk)
+    { has_icons "$WHITESUR_ICONS" && has_icons "$WHITESUR_ICONS_LIGHT"; } || missing+=(whitesur-icons)
     has_icons "$CURSORS" || missing+=(whitesur-cursors)
     has_sf_fonts || missing+=(sf-fonts)
 
@@ -162,7 +186,7 @@ install_missing() {
                 else warn "install Kvantum with your package manager"; fi ;;
             whitesur-gtk)
                 if have yay; then yay -S --needed whitesur-gtk-theme
-                else from_git WhiteSur-gtk-theme -c dark; fi ;;
+                else from_git WhiteSur-gtk-theme -c dark -c light; fi ;;
             whitesur-icons)
                 if have yay; then yay -S --needed whitesur-icon-theme
                 else from_git WhiteSur-icon-theme; fi ;;
@@ -196,10 +220,26 @@ for src in "${!DEST[@]}"; do
     cp -a "$ROOT/$src" "$dst"
     info "${dim}$dst${reset}"
 done
-have gtk-update-icon-cache && gtk-update-icon-cache -q -f -t "$DATA/icons/LiquidGlass" 2>/dev/null || true
+if have gtk-update-icon-cache; then
+    for t in LiquidGlass LiquidGlass-Light; do
+        gtk-update-icon-cache -q -f -t "$DATA/icons/$t" 2>/dev/null || true
+    done
+fi
+mkdir -p "$(dirname "$GTK_SYNC")" "$(dirname "$GTK_SYNC_AUTOSTART")"
+install -m 755 "$ROOT/bin/liquid-glass-gtk-sync" "$GTK_SYNC"
+cat >"$GTK_SYNC_AUTOSTART" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Liquid Glass GTK sync
+Comment=Switches the GTK theme with Liquid Glass light/dark mode
+Exec=$GTK_SYNC
+NoDisplay=true
+X-KDE-autostart-phase=2
+EOF
+info "${dim}$GTK_SYNC (started at login)${reset}"
 
 if ((!APPLY)); then
-    step "Done. Pick ${bold}Liquid Glass Dark${reset} in System Settings → Colors & Themes → Global Theme."
+    step "Done. Pick ${bold}Liquid Glass Dark${reset} or ${bold}Light${reset} in System Settings → Colors & Themes → Global Theme."
     exit 0
 fi
 
@@ -232,7 +272,8 @@ plasma-apply-lookandfeel "${lnf_args[@]}" >/dev/null
 plasma-apply-colorscheme LiquidGlassDark >/dev/null 2>&1 || true
 plasma-apply-desktoptheme LiquidGlass-Dark >/dev/null 2>&1 || true
 has_icons "$CURSORS" && { plasma-apply-cursortheme "$CURSORS" >/dev/null 2>&1 || true; }
-kwrite --file kdeglobals --group KDE --key widgetStyle kvantum
+# kvantum-dark picks the theme's dark variant (LiquidGlassDark); Light's global theme sets kvantum.
+kwrite --file kdeglobals --group KDE --key widgetStyle kvantum-dark
 if [[ -x /usr/lib/plasma-changeicons ]]; then
     /usr/lib/plasma-changeicons LiquidGlass >/dev/null 2>&1 || true
 else
@@ -250,8 +291,9 @@ info "colors, Plasma style, icons, cursors, window decoration, splash"
 
 step "Kvantum"
 mkdir -p "$CONFIG/Kvantum"
-kwriteconfig6 --file "$CONFIG/Kvantum/kvantum.kvconfig" --group General --key theme LiquidGlassDark
-info "LiquidGlassDark (restart apps to see it)"
+# One theme with a Dark variant beside it: the kvantum / kvantum-dark widget style picks the variant.
+kwriteconfig6 --file "$CONFIG/Kvantum/kvantum.kvconfig" --group General --key theme LiquidGlass
+info "LiquidGlass, dark variant (restart apps to see it)"
 
 step "GTK"
 if has_gtk_theme; then
@@ -269,6 +311,24 @@ if has_gtk_theme; then
 else
     warn "$GTK_THEME isn't installed, GTK apps keep their theme"
 fi
+has_gtk_theme "$GTK_THEME_LIGHT" || warn "$GTK_THEME_LIGHT isn't installed, GTK apps stay dark in light mode"
+
+step "Light and dark mode"
+kwrite --file kdeglobals --group KDE --key DefaultDarkLookAndFeel "$LNF_ID"
+kwrite --file kdeglobals --group KDE --key DefaultLightLookAndFeel "$LNF_LIGHT_ID"
+if [[ -z "$AUTO" ]]; then
+    AUTO=0
+    ask "Switch between Liquid Glass Light and Dark automatically by time of day?" y && AUTO=1
+fi
+if ((AUTO)); then
+    kwrite --file kdeglobals --group KDE --key AutomaticLookAndFeel true
+    info "automatic (System Settings → Colors & Themes → Global Theme sets the times)"
+else
+    kwrite --file kdeglobals --group KDE --key AutomaticLookAndFeel false
+    info "staying on Dark; pick Liquid Glass Light in System Settings for light mode"
+fi
+pkill -f "$GTK_SYNC" 2>/dev/null || true
+setsid -f "$GTK_SYNC" >/dev/null 2>&1 </dev/null || true
 
 if ((HAS_SF)); then
     step "Fonts"
