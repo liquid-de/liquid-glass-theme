@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Authors": [
+            { "Name": "Marakusa" }
+        ],
+        "Description": "Liquid Glass lock screen; everything else comes from the standard Plasma desktop shell",
+        "Id": "com.github.marakusa.liquidglass.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "Liquid Glass Desktop",
+        "Version": "1.0.0",
+        "Website": "https://github.com/liquid-de/liquid-glass-theme"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-APIVersion": "2"
+}

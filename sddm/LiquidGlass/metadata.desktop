@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=Liquid Glass
+Description=macOS-style Liquid Glass login screen: date and glass clock, your picture and a glass password field
+Author=Marakusa
+Copyright=(c) 2026 Marakusa
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/liquid-de/liquid-glass-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=LiquidGlass
+Theme-API=2.0
+QtVersion=6

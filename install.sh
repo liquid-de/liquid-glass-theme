@@ -7,6 +7,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 LNF_ID="com.github.marakusa.liquidglass-dark"
 LNF_LIGHT_ID="com.github.marakusa.liquidglass-light"
+# Shell package holding only the Liquid Glass lock screen; the rest falls back to Plasma's own.
+SHELL_ID="com.github.marakusa.liquidglass.desktop"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
@@ -14,6 +16,7 @@ CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 declare -A DEST=(
     ["look-and-feel/$LNF_ID"]="$DATA/plasma/look-and-feel/$LNF_ID"
     ["look-and-feel/$LNF_LIGHT_ID"]="$DATA/plasma/look-and-feel/$LNF_LIGHT_ID"
+    ["shell/$SHELL_ID"]="$DATA/plasma/shells/$SHELL_ID"
     ["desktoptheme/LiquidGlass-Dark"]="$DATA/plasma/desktoptheme/LiquidGlass-Dark"
     ["desktoptheme/LiquidGlass-Light"]="$DATA/plasma/desktoptheme/LiquidGlass-Light"
     ["aurorae/LiquidGlass-Dark"]="$DATA/aurorae/themes/LiquidGlass-Dark"
@@ -35,8 +38,14 @@ GTK_SYNC="$HOME/.local/bin/liquid-glass-gtk-sync"
 GTK_SYNC_AUTOSTART="$CONFIG/autostart/liquid-glass-gtk-sync.desktop"
 CURSORS="WhiteSur-cursors"
 WALLPAPER="$DATA/wallpapers/LiquidGlassNight/contents/images/7396x3900.jpg"
+# The lock screen (kscreenlocker, started by KWin) takes its shell package from
+# PLASMA_DEFAULT_SHELL. Setting it on KWin's service alone reaches the lock screen but not
+# plasmashell, whose desktop layout file is named after its shell.
+LOCK_DROPIN="$CONFIG/systemd/user/plasma-kwin_wayland.service.d/liquid-glass-lockscreen.conf"
+SDDM_THEME="LiquidGlass"
+SDDM_CONF="/etc/sddm.conf.d/10-liquid-glass.conf"
 
-YES=0 DEPS=1 APPLY=1 LAYOUT="" TWEAKS="" DOCK="" AUTO="" UNINSTALL=0
+YES=0 DEPS=1 APPLY=1 LAYOUT="" TWEAKS="" DOCK="" AUTO="" LOGIN="" LOGIN_ONLY=0 UNINSTALL=0
 
 usage() {
     cat <<EOF
@@ -56,6 +65,11 @@ Installs Liquid Glass Dark and Light into your home directory and switches the d
       --dock       Start liquid-dock at login (needs Liquid Shell installed)
       --auto-mode  Switch between Light and Dark automatically by time of day
       --no-auto-mode  Stay on Dark, the default (Light is still installed and can be picked by hand)
+      --login-screen   Also use the Liquid Glass login screen: installs SDDM if needed with its
+                   theme, copies your monitor layout, keyboard layout and picture to it, and
+                   (after asking) makes SDDM your login manager. Needs sudo.
+      --no-login-screen  Leave the login screen as it is (the default with --yes)
+      --login-screen-only  Only do the login screen part; run it again after changing monitors
       --uninstall  Remove the installed theme files (your current settings stay as they are)
   -h, --help       Show this help
 EOF
@@ -73,6 +87,9 @@ while (($#)); do
         --dock) DOCK=1 ;;
         --auto-mode) AUTO=1 ;;
         --no-auto-mode) AUTO=0 ;;
+        --login-screen) LOGIN=1 ;;
+        --no-login-screen) LOGIN=0 ;;
+        --login-screen-only) LOGIN=1 LOGIN_ONLY=1 ;;
         --uninstall) UNINSTALL=1 ;;
         -h|--help) usage; exit 0 ;;
         *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
@@ -100,12 +117,99 @@ have() { command -v "$1" >/dev/null 2>&1; }
 
 kwrite() { kwriteconfig6 --notify "$@"; }
 
+# --- login screen (SDDM) ---------------------------------------------------------------------
+# The Liquid Glass login screen is an SDDM theme. This installs SDDM if needed and the theme,
+# points SDDM at it with a Wayland greeter on KWin, gives SDDM's KWin your monitor and keyboard
+# layout, and (after asking) makes SDDM the login manager. Every step that needs root uses sudo.
+pkg_install() { # pkg_install name
+    if have pacman; then sudo pacman -S --needed "$1"
+    elif have apt-get; then sudo apt-get install -y "$1"
+    elif have dnf; then sudo dnf install -y "$1"
+    elif have zypper; then sudo zypper install -y "$1"
+    else warn "install $1 with your package manager"; return 1; fi
+}
+
+setup_login_screen() {
+    step "Login screen"
+    if ! have sddm; then
+        info "the Liquid Glass login screen needs SDDM"
+        pkg_install sddm || { warn "SDDM isn't installed; skipping the login screen"; return; }
+    fi
+    if ! getent passwd sddm >/dev/null; then
+        warn "SDDM's user 'sddm' doesn't exist; skipping the login screen"
+        return
+    fi
+
+    local tmp
+    tmp="$(mktemp -d)"
+    "$ROOT/tools/assemble-sddm-theme.sh" "$tmp/LiquidGlass"
+    sudo mkdir -p /usr/share/sddm/themes
+    sudo rm -rf -- /usr/share/sddm/themes/LiquidGlass
+    sudo cp -R "$tmp/LiquidGlass" /usr/share/sddm/themes/
+    sudo chmod -R a+rX /usr/share/sddm/themes/LiquidGlass
+    [[ "$(basename -- "$tmp")" == tmp.* ]] && rm -rf -- "$tmp"
+    info "${dim}/usr/share/sddm/themes/LiquidGlass${reset}"
+
+    local cursor=""
+    has_icons "$CURSORS" && cursor="CursorTheme=$CURSORS"
+    sudo mkdir -p "$(dirname "$SDDM_CONF")"
+    sudo tee "$SDDM_CONF" >/dev/null <<EOF
+# Written by liquid-glass-theme/install.sh --login-screen
+[General]
+DisplayServer=wayland
+GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell
+
+[Theme]
+Current=$SDDM_THEME
+$cursor
+
+[Wayland]
+CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1
+EOF
+    info "${dim}$SDDM_CONF${reset}"
+
+    # SDDM's KWin reads its own copies of these: with yours, the login screen shows up on
+    # the same monitor, with the same arrangement and keyboard layout as your desktop.
+    local home f copied=()
+    home="$(getent passwd sddm | cut -d: -f6)"
+    if [[ -n "$home" && "$home" == /?* ]]; then
+        sudo install -d -o sddm -g sddm -m 755 "$home/.config"
+        for f in kwinoutputconfig.json kxkbrc kcminputrc; do
+            if [[ -f "$CONFIG/$f" ]]; then
+                sudo install -o sddm -g sddm -m 644 "$CONFIG/$f" "$home/.config/$f"
+                copied+=("$f")
+            fi
+        done
+        ((${#copied[@]})) && info "copied ${copied[*]} to SDDM; run $0 --login-screen-only again after changing monitors"
+    fi
+
+    # Your picture: SDDM and the lock screen read AccountsService's copy.
+    local icon="/var/lib/AccountsService/icons/$USER"
+    if [[ ! -e "$icon" && -f "$HOME/.face.icon" ]]; then
+        sudo install -D -m 644 "$HOME/.face.icon" "$icon"
+        info "your picture: $icon"
+    fi
+
+    local current
+    current="$(systemctl show -p Id --value display-manager.service 2>/dev/null || true)"
+    if [[ "$current" == sddm.service ]]; then
+        info "SDDM is already your login manager"
+    elif ask "Make SDDM your login manager${current:+ instead of ${current%.service}} (from the next boot)?" y; then
+        if [[ -n "$current" ]]; then sudo systemctl disable "$current"; fi
+        sudo systemctl enable --force sddm.service
+        info "SDDM is your login manager from the next boot"
+        [[ -n "$current" ]] && info "to go back: sudo systemctl disable sddm && sudo systemctl enable --force $current"
+    else
+        info "SDDM is set up but not enabled; to enable it: sudo systemctl enable --force sddm.service"
+    fi
+}
+
 # Removes one of our own install directories. Refuses anything outside $HOME or not ours.
 remove_ours() {
     local path="$1"
     [[ -n "$path" && "$path" == "$HOME"/* ]] || { echo "refusing to remove '$path'" >&2; exit 1; }
     case "$(basename -- "$path")" in
-        "$LNF_ID"|"$LNF_LIGHT_ID"|LiquidGlass|LiquidGlass-Dark|LiquidGlass-Light|LiquidGlassDark.colors|\
+        "$LNF_ID"|"$LNF_LIGHT_ID"|"$SHELL_ID"|LiquidGlass|LiquidGlass-Dark|LiquidGlass-Light|LiquidGlassDark.colors|\
         LiquidGlassLight.colors|LiquidGlassNight) ;;
         *) echo "refusing to remove '$path'" >&2; exit 1 ;;
     esac
@@ -120,17 +224,30 @@ if ((UNINSTALL)); then
         if [[ -e "$dst" || -L "$dst" ]]; then remove_ours "$dst"; info "removed $dst"; fi
     done
     pkill -f "$GTK_SYNC" 2>/dev/null || true
-    for f in "$GTK_SYNC" "$GTK_SYNC_AUTOSTART"; do
+    for f in "$GTK_SYNC" "$GTK_SYNC_AUTOSTART" "$LOCK_DROPIN"; do
         if [[ -e "$f" ]]; then rm -f -- "$f"; info "removed $f"; fi
     done
     kwriteconfig6 --file kdeglobals --group KDE --key AutomaticLookAndFeel false
+    systemctl --user daemon-reload 2>/dev/null || true
+    info "The stock lock screen comes back at your next login."
     info "Your settings still point at the theme. Pick another global theme in System Settings."
+    if [[ -e /usr/share/sddm/themes/$SDDM_THEME || -e $SDDM_CONF ]]; then
+        info "The Liquid Glass login screen is still set up. To remove it:"
+        info "  sudo rm -rf /usr/share/sddm/themes/$SDDM_THEME $SDDM_CONF"
+        info "and to go back to Plasma Login Manager (if that's what you used before):"
+        info "  sudo systemctl disable sddm && sudo systemctl enable --force plasmalogin"
+    fi
     exit 0
 fi
 
 for tool in kwriteconfig6 plasma-apply-lookandfeel; do
     have "$tool" || { echo "$tool not found: this needs KDE Plasma 6." >&2; exit 1; }
 done
+
+if ((LOGIN_ONLY)); then
+    setup_login_screen
+    exit 0
+fi
 
 # --- dependencies ----------------------------------------------------------------------------
 find_dir() { # find_dir name dir... -> 0 if <dir>/<name> exists in any
@@ -217,7 +334,8 @@ for src in "${!DEST[@]}"; do
     dst="${DEST[$src]}"
     mkdir -p "$(dirname "$dst")"
     [[ -e "$dst" ]] && remove_ours "$dst"
-    cp -a "$ROOT/$src" "$dst"
+    # -L: the checkout shares files between packages through symlinks (login/glass)
+    cp -RL --preserve=mode,timestamps "$ROOT/$src" "$dst"
     info "${dim}$dst${reset}"
 done
 if have gtk-update-icon-cache; then
@@ -237,6 +355,25 @@ NoDisplay=true
 X-KDE-autostart-phase=2
 EOF
 info "${dim}$GTK_SYNC (started at login)${reset}"
+
+# Lock screen: KWin starts it, so only KWin's service gets the variable (see LOCK_DROPIN).
+mkdir -p "$(dirname "$LOCK_DROPIN")"
+cat >"$LOCK_DROPIN" <<EOF
+# Liquid Glass lock screen (liquid-glass-theme). Delete this file for Plasma's own lock screen.
+[Service]
+Environment=PLASMA_DEFAULT_SHELL=$SHELL_ID
+EOF
+systemctl --user daemon-reload 2>/dev/null || true
+info "${dim}$LOCK_DROPIN (lock screen, from your next login)${reset}"
+if [[ "$(kreadconfig6 --file startkderc --group General --key systemdBoot 2>/dev/null)" == false ]]; then
+    warn "Plasma isn't started through systemd here, so the Liquid Glass lock screen isn't used"
+fi
+
+if [[ -z "$LOGIN" ]]; then
+    LOGIN=0
+    ((!YES)) && [[ -t 0 ]] && ask "Use the Liquid Glass login screen too (switches your login manager to SDDM; needs sudo)?" y && LOGIN=1
+fi
+((LOGIN)) && setup_login_screen
 
 if ((!APPLY)); then
     step "Done. Pick ${bold}Liquid Glass Dark${reset} or ${bold}Light${reset} in System Settings → Colors & Themes → Global Theme."

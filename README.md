@@ -4,7 +4,8 @@ A dark and a light macOS-style global theme made to go with
 [Liquid Shell](../liquid-shell) (the liquid glass dock and top bar). It packages the desktop look
 that was put together by hand: the colours, Kvantum widget style, Plasma style, window decoration,
 app icons, wallpaper and splash, plus GTK, fonts and a few KWin settings that a global theme
-can't set by itself.
+can't set by itself. It also brings a macOS-style lock screen, and optionally a matching login
+screen (see [Login, lock and splash screens](#login-lock-and-splash-screens)).
 
 Plasma can switch between the two by time of day (see [Light and dark mode](#light-and-dark-mode)).
 
@@ -37,6 +38,10 @@ except installing missing dependencies through your package manager. The script:
 5. sets Kvantum, the GTK theme, SF Pro fonts (if installed), the wallpaper on the desktop and the
    lock screen.
 
+The Liquid Glass lock screen is installed with the theme files and is used from your next login.
+The script also asks whether to set up the Liquid Glass login screen (Enter means yes, `-y`
+means no); that part needs `sudo` and switches your login manager to SDDM.
+
 It asks before replacing your panels and before the KWin tweaks (Enter, and `-y`, mean yes to
 both), whether to switch between Light and Dark by time of day (Enter, and `-y`, mean no: it
 stays on Dark), and before adding the dock to autostart. Options:
@@ -50,6 +55,8 @@ stays on Dark), and before adding the dock to autostart. Options:
 | `--tweaks` / `--no-tweaks` | Apply / skip blur, Magic Lamp (600 ms), rounded-corner settings, animations 4× faster |
 | `--dock` | Start `liquid-dock` at login |
 | `--auto-mode` / `--no-auto-mode` | Switch between Light and Dark by time of day / stay on Dark (the default) |
+| `--login-screen` / `--no-login-screen` | Set up / skip the Liquid Glass login screen (SDDM, needs `sudo`; skipped by default with `-y`) |
+| `--login-screen-only` | Only the login screen part. Run it again after changing your monitors, keyboard layout or picture |
 | `--uninstall` | Remove the installed theme files (settings stay as they are) |
 
 Restart open apps afterwards so they pick up the Kvantum and GTK styles.
@@ -66,7 +73,9 @@ Restart open apps afterwards so they pick up the Kvantum and GTK styles.
 | Icons | `LiquidGlass` / `LiquidGlass-Light` | Custom app icons in `icons-src/`, inherits WhiteSur-dark (or WhiteSur-light) for everything else |
 | Cursors | WhiteSur-cursors | installed as a dependency |
 | GTK | WhiteSur-Dark / WhiteSur-Light | installed as a dependency; switched by `liquid-glass-gtk-sync` |
-| Splash | in the global theme | MacVentura-Dark splash |
+| Splash | in the global theme | Liquid Glass: the login screen's last picture, see below |
+| Lock screen | shell package `com.github.marakusa.liquidglass.desktop` | Liquid Glass, see below |
+| Login screen | SDDM theme `LiquidGlass` (optional) | Liquid Glass, see below |
 | Wallpaper | `LiquidGlassNight` | Golden Gate at night |
 | Fonts | SF Pro Display 10, SF Mono 10 | not included: AUR `apple-sf-fonts` on Arch, used only if installed |
 
@@ -84,6 +93,46 @@ sets WhiteSur-Light or WhiteSur-Dark to match; with any other colour scheme it d
 Restart Qt and GTK apps after a switch if they don't follow by themselves.
 
 Both modes use the same wallpaper and splash.
+
+### Login, lock and splash screens
+
+All three use the same macOS layout and the same QML parts (`login/glass/`): the date and a large
+clock in glass numerals at the top, your picture, name and a glass password field at the bottom,
+and keyboard layout, battery and a power menu at the top right. The glass is drawn in QML (the
+`liquidglass` KWin effect doesn't reach these screens): the wallpaper behind it, blurred and
+brightened, with a lit rim.
+
+- **Lock screen** (Meta+L, Lock, after suspend): Plasma 6 takes the lock screen from a *shell*
+  package, not from the global theme. The theme installs one with only the lock screen
+  (`shell/com.github.marakusa.liquidglass.desktop`; everything else falls back to Plasma's own)
+  and points the lock screen at it with a systemd drop-in for KWin's service,
+  `~/.config/systemd/user/plasma-kwin_wayland.service.d/liquid-glass-lockscreen.conf`
+  (`PLASMA_DEFAULT_SHELL`). Only KWin gets that variable, so Plasma's desktop and panels are
+  untouched. It applies from your next login; delete the file to get Plasma's lock screen back.
+  It needs Plasma started through systemd (the default).
+- **Login screen**: Plasma Login Manager can't be themed, so this is an SDDM theme
+  (`sddm/LiquidGlass`). `--login-screen` installs SDDM if needed and the theme to
+  `/usr/share/sddm/themes/LiquidGlass`, writes `/etc/sddm.conf.d/10-liquid-glass.conf` (the
+  theme, and a Wayland greeter on KWin), copies your `kwinoutputconfig.json`, `kxkbrc` and
+  `kcminputrc` to SDDM's home so the login screen uses your primary monitor, arrangement and
+  keyboard layout, and then asks before making SDDM your login manager (from the next boot). It
+  prints how to switch back.
+- **Splash**: after you log in, the login screen fades to just your picture and a spinner. The
+  splash starts on exactly that picture and KWin fades it into the desktop. The one black moment
+  left is while SDDM's KWin hands the screens over to your session's KWin.
+
+#### Trying them without logging out
+
+```sh
+tools/preview.sh lock     # the lock screen; unlock it with your password or close the window
+tools/preview.sh login    # the login screen (SDDM's test mode, or stand-ins: password "test")
+tools/preview.sh splash
+```
+
+Each opens in a nested KWin window and runs straight from this checkout, without installing
+anything or locking your session. `PREVIEW_WIDTH`, `PREVIEW_HEIGHT`, `PREVIEW_SCALE` and
+`PREVIEW_OUTPUTS=2` (two screens) change the window; `PREVIEW_SHOT=file.png` saves a screenshot
+and closes it.
 
 ### Layout
 

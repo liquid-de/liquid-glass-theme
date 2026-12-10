@@ -1,70 +1,58 @@
-import QtQuick 2.5
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Liquid Glass splash screen. It opens on exactly the picture the Liquid Glass login screen
+// ends on (wallpaper, your picture, a spinner where the password field was), so logging in
+// reads as one screen; when Plasma is ready KWin fades it out into the desktop.
+import QtQuick
+import QtCore
 
+import "glass"
 
-Image {
+Item {
     id: root
-    source: "images/background.png"
 
     property int stage
 
-    onStageChanged: {
-        if (stage == 1) {
-            introAnimation.running = true
-        }
-    }
+    readonly property real s: Math.max(0.6, Math.min(width / 1600, height / 1000))
+    readonly property string home: StandardPaths.writableLocation(StandardPaths.HomeLocation).toString()
+    readonly property string userName: home.substring(home.lastIndexOf("/") + 1)
 
-
-    Item {
-        id: content
+    Rectangle {
         anchors.fill: parent
-        opacity: 0
-        TextMetrics {
-            id: units
-            text: "M"
-            property int gridUnit: boundingRect.height
-            property int largeSpacing: units.gridUnit
-            property int smallSpacing: Math.max(2, gridUnit/4)
-        }
-
-        Image {
-            id: logo
-            //match SDDM/lockscreen avatar positioning
-            property real size: units.gridUnit * 8
-
-            anchors.centerIn: parent
-
-            source: "images/logo.svg"
-
-//            sourceSize.width: 503
-//            sourceSize.height: 99
-        }
-
-        Image {
-            id: busyIndicator
-            //in the middle of the remaining space
-            y: parent.height - (parent.height - logo.y) / 2 - height/2
-            anchors.horizontalCenter: parent.horizontalCenter
-            source: "images/loading-00.svg"
-            sourceSize.height: units.gridUnit * 1.5
-            sourceSize.width: units.gridUnit * 1.5
-            RotationAnimator on rotation {
-                id: rotationAnimator
-                from: 0
-                to: 360
-                duration: 800
-                loops: Animation.Infinite
-            }
-        }
-
+        color: "black"
     }
 
-    OpacityAnimator {
-        id: introAnimation
-        running: false
-        target: content
-        from: 0
-        to: 1
-        duration: 1000
-        easing.type: Easing.InOutQuad
+    Image {
+        id: background
+        anchors.fill: parent
+        // The login screen's picture: the Liquid Glass wallpaper, else the old splash background.
+        source: {
+            const found = StandardPaths.locate(StandardPaths.GenericDataLocation,
+                "wallpapers/LiquidGlassNight/contents/images/7396x3900.jpg");
+            return found.toString() !== "" ? found : "images/background.png";
+        }
+        sourceSize.width: Math.max(root.width, root.height * 2)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: false
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.18) }
+            GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.0) }
+            GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.0) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.22) }
+        }
+    }
+
+    UserBlock {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: yFor(root.height)
+        k: root.s
+        backdrop: background
+        handoff: true
+        name: root.userName
+        avatar: "file:///var/lib/AccountsService/icons/" + encodeURIComponent(root.userName)
+        password.enabled: false
     }
 }
