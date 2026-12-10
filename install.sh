@@ -262,7 +262,25 @@ for f in kdeglobals kwinrc plasmarc kcminputrc ksplashrc kscreenlockerrc plasmas
     fi
 done
 
+# Plasma builds the desktop for the current activity. When the activity manager has none (its
+# saved state names an activity that no longer exists), a layout reset makes a desktop that
+# belongs to no activity: the screen keeps its old look and wallpaper changes do nothing.
+ensure_current_activity() {
+    have qdbus6 || return 0
+    local am=(qdbus6 org.kde.ActivityManager /ActivityManager/Activities) current first
+    current="$("${am[@]}" CurrentActivity 2>/dev/null)" || return 0
+    [[ -n $current ]] && return 0
+    first="$("${am[@]}" ListActivities 2>/dev/null | head -n1)"
+    if [[ -n $first ]] && "${am[@]}" SetCurrentActivity "$first" >/dev/null 2>&1; then
+        info "no activity was current; switched to $("${am[@]}" ActivityName "$first" 2>/dev/null || echo "$first")"
+        sleep 1   # let Plasma make the desktop for it
+    else
+        warn "Plasma has no current activity, so the desktop and wallpaper may not change"
+    fi
+}
+
 step "Applying the global theme"
+ensure_current_activity
 lnf_args=(-a "$LNF_ID")
 ((LAYOUT)) && lnf_args+=(--resetLayout)
 plasma-apply-lookandfeel "${lnf_args[@]}" >/dev/null
@@ -344,6 +362,11 @@ fi
 
 step "Wallpaper"
 plasma-apply-wallpaperimage "$WALLPAPER" >/dev/null 2>&1 || warn "couldn't set the desktop wallpaper (is plasmashell running?)"
+# plasma-apply-wallpaperimage reports success even when Plasma has no desktop to put it on.
+if have qdbus6 && [[ $(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+        'print(desktops().length)' 2>/dev/null) == 0 ]]; then
+    warn "Plasma has no desktop for the current activity, so the wallpaper didn't change; log out and back in, then run this again"
+fi
 kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALLPAPER"
 kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "file://$WALLPAPER"
 info "desktop and lock screen"
