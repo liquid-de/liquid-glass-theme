@@ -45,8 +45,8 @@ Usage: $0 [options]
 Installs Liquid Glass Dark and Light into your home directory and switches the desktop to Dark.
 
   -y, --yes        Don't ask questions: take the default answers (install missing
-                   dependencies, apply the theme, the panel layout, the KWin tweaks and
-                   automatic light/dark switching; the dock at login still needs --dock)
+                   dependencies, apply the theme, the panel layout and the KWin tweaks; stay
+                   on Dark; the dock at login still needs --dock)
       --no-deps    Don't install missing dependencies, only report them
       --no-apply   Only copy the files; pick the theme later in System Settings
       --layout     Also replace your panels with the theme's layout (Liquid Shell top bar)
@@ -55,7 +55,7 @@ Installs Liquid Glass Dark and Light into your home directory and switches the d
       --no-tweaks  Leave your KWin settings as they are
       --dock       Start liquid-dock at login (needs Liquid Shell installed)
       --auto-mode  Switch between Light and Dark automatically by time of day
-      --no-auto-mode  Stay on Dark (Light is still installed and can be picked by hand)
+      --no-auto-mode  Stay on Dark, the default (Light is still installed and can be picked by hand)
       --uninstall  Remove the installed theme files (your current settings stay as they are)
   -h, --help       Show this help
 EOF
@@ -318,7 +318,7 @@ kwrite --file kdeglobals --group KDE --key DefaultDarkLookAndFeel "$LNF_ID"
 kwrite --file kdeglobals --group KDE --key DefaultLightLookAndFeel "$LNF_LIGHT_ID"
 if [[ -z "$AUTO" ]]; then
     AUTO=0
-    ask "Switch between Liquid Glass Light and Dark automatically by time of day?" y && AUTO=1
+    ask "Switch between Liquid Glass Light and Dark automatically by time of day?" n && AUTO=1
 fi
 if ((AUTO)); then
     kwrite --file kdeglobals --group KDE --key AutomaticLookAndFeel true

@@ -38,17 +38,18 @@ except installing missing dependencies through your package manager. The script:
    lock screen.
 
 It asks before replacing your panels and before the KWin tweaks (Enter, and `-y`, mean yes to
-both), and before adding the dock to autostart. Options:
+both), whether to switch between Light and Dark by time of day (Enter, and `-y`, mean no: it
+stays on Dark), and before adding the dock to autostart. Options:
 
 | Option | |
 |---|---|
-| `-y`, `--yes` | No questions, take the defaults: install missing dependencies and apply the theme, the panel layout, the KWin tweaks and automatic light/dark switching (the dock at login still needs `--dock`) |
+| `-y`, `--yes` | No questions, take the defaults: install missing dependencies and apply the theme, the panel layout and the KWin tweaks, and stay on Dark (automatic light/dark switching still needs `--auto-mode`, the dock at login `--dock`) |
 | `--no-deps` | Only report missing dependencies |
 | `--no-apply` | Only copy files; pick the theme later in System Settings → Colors & Themes → Global Theme |
 | `--layout` / `--no-layout` | Replace / keep your panels |
 | `--tweaks` / `--no-tweaks` | Apply / skip blur, Magic Lamp (600 ms), rounded-corner settings, animations 4× faster |
 | `--dock` | Start `liquid-dock` at login |
-| `--auto-mode` / `--no-auto-mode` | Switch between Light and Dark by time of day / stay on Dark |
+| `--auto-mode` / `--no-auto-mode` | Switch between Light and Dark by time of day / stay on Dark (the default) |
 | `--uninstall` | Remove the installed theme files (settings stay as they are) |
 
 Restart open apps afterwards so they pick up the Kvantum and GTK styles.
@@ -73,7 +74,7 @@ Restart open apps afterwards so they pick up the Kvantum and GTK styles.
 
 Both global themes are installed, and the installer registers them as Plasma's light and dark
 themes (`DefaultLightLookAndFeel` / `DefaultDarkLookAndFeel` in `kdeglobals`). With automatic
-switching on (it asks; `--auto-mode`), Plasma moves between them by time of day; change the
+switching on (it asks, default no; `--auto-mode`), Plasma moves between them by time of day; change the
 times, or turn it off, in System Settings → Colors & Themes → Global Theme. Without it, pick
 Liquid Glass Light or Dark there by hand.
 
