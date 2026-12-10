@@ -146,7 +146,9 @@ system tray, clock) instead.
 
 ## Icons
 
-`icons-src/` holds the source images (about 206 px, from macOSicons-style sets), and
+`icons-src/` holds the source images (from macOSicons-style sets, padded with a transparent margin
+so the icon body fills 87.5% of the image, like WhiteSur's icons, to look the same size in the
+dock), and
 `icons-src/icons.map` says which icon names each one provides. An app's icon changes when its
 `.desktop` file's `Icon=` value is in the map; to cover another app, add its `Icon=` value to the
 line and rebuild:

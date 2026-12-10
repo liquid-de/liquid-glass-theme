@@ -8,7 +8,7 @@ calculator.png       accessories-calculator kcalc org.kde.kcalc
 claude.png           claude claude-desktop com.anthropic.claude
 davinci-resolve.png  davinci-resolve resolve DaVinciResolve
 docker.png           docker docker-desktop
-finder.png           system-file-manager org.kde.dolphin shelly com.shellyorg.shelly
+finder.png           system-file-manager org.kde.dolphin shelly com.shellyorg.shelly org.kde.scouter
 firefox.png          firefox org.mozilla.firefox
 github-desktop.png   github-desktop io.github.shiftey.Desktop
 inkscape.png         inkscape org.inkscape.Inkscape
