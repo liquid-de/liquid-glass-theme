@@ -24,12 +24,9 @@ Item {
     Image {
         id: background
         anchors.fill: parent
-        // The login screen's picture: the Liquid Glass wallpaper, else the old splash background.
-        source: {
-            const found = StandardPaths.locate(StandardPaths.GenericDataLocation,
-                "wallpapers/LiquidGlassNight/contents/images/7396x3900.jpg");
-            return found.toString() !== "" ? found : "images/background.png";
-        }
+        // The login screen's own picture (login/background.jpg, 3840 px wide: it decodes in a
+        // fraction of the time the full-size wallpaper takes, so the splash is up sooner).
+        source: "images/login-background.jpg"
         sourceSize.width: Math.max(root.width, root.height * 2)
         fillMode: Image.PreserveAspectCrop
         asynchronous: false

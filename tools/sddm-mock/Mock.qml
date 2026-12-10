@@ -65,6 +65,7 @@ Window {
     property QtObject config: QtObject {
         property string background: "background.jpg"
         property string showSessions: "true"
+        property string primaryScreen: ""
     }
 
     // qml6 Mock.qml --autologin -- ...: log in with "test" after two seconds, to see the handoff.

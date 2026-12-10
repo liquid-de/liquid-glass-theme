@@ -114,8 +114,9 @@ brightened, with a lit rim.
   (`sddm/LiquidGlass`). `--login-screen` installs SDDM if needed and the theme to
   `/usr/share/sddm/themes/LiquidGlass`, writes `/etc/sddm.conf.d/10-liquid-glass.conf` (the
   theme, and a Wayland greeter on KWin), copies your `kwinoutputconfig.json`, `kxkbrc` and
-  `kcminputrc` to SDDM's home so the login screen uses your primary monitor, arrangement and
-  keyboard layout, and then asks before making SDDM your login manager (from the next boot). It
+  `kcminputrc` to SDDM's home so the login screen uses your monitor arrangement and keyboard
+  layout, puts the login controls on your desktop's primary monitor (`primaryScreen=DP-3` in the
+  theme's `theme.conf.user`; SDDM's own choice is just the first monitor KWin finds), and then asks before making SDDM your login manager (from the next boot). It
   prints how to switch back.
 - **Splash**: after you log in, the login screen fades to just your picture and a spinner. The
   splash starts on exactly that picture and KWin fades it into the desktop. The one black moment
@@ -131,7 +132,8 @@ tools/preview.sh splash
 
 Each opens in a nested KWin window and runs straight from this checkout, without installing
 anything or locking your session. `PREVIEW_WIDTH`, `PREVIEW_HEIGHT`, `PREVIEW_SCALE` and
-`PREVIEW_OUTPUTS=2` (two screens) change the window; `PREVIEW_SHOT=file.png` saves a screenshot
+`PREVIEW_OUTPUTS=2` (two screens; with `PREVIEW_PRIMARY=WL-1` the login controls go on the
+second) change the window; `PREVIEW_SHOT=file.png` saves a screenshot
 and closes it.
 
 ### Layout

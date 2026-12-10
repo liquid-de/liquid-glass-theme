@@ -15,8 +15,16 @@ Item {
     height: Screen.height
 
     readonly property real s: Math.max(0.6, Math.min(width / 1600, height / 1000))
-    // SDDM opens one view per screen; the login controls go on the primary one only.
-    readonly property bool isPrimary: typeof primaryScreen === "undefined" || primaryScreen
+    // SDDM opens one view per screen; the login controls go on one of them. SDDM's own idea of
+    // the primary screen is just the first output KWin announced, so the installer writes the
+    // desktop's primary monitor (its connector, e.g. DP-3) to theme.conf.user as primaryScreen.
+    // If that monitor isn't connected, fall back to SDDM's choice.
+    readonly property string wantedScreen: config.primaryScreen || ""
+    readonly property bool wantedConnected: wantedScreen !== ""
+        && Qt.application.screens.some(sc => sc.name === wantedScreen)
+    readonly property bool isPrimary: wantedConnected
+        ? Screen.name === wantedScreen
+        : (typeof primaryScreen === "undefined" || primaryScreen)
     property bool handoff: false
     property string message
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
@@ -140,7 +148,20 @@ Item {
             return root.message || qsTr("Your password is required to log in");
         }
         onAccepted: pw => root.login(pw)
-        Component.onCompleted: password.input.forceActiveFocus()
+        // the screen with the login controls takes the keyboard (SDDM activates the first one)
+        function takeFocus() {
+            if (root.isPrimary) {
+                if (root.Window.window) {
+                    root.Window.window.requestActivate();
+                }
+                password.input.forceActiveFocus();
+            }
+        }
+        Component.onCompleted: Qt.callLater(takeFocus)
+        Connections {
+            target: root
+            function onIsPrimaryChanged() { block.takeFocus(); }
+        }
 
         Keys.onPressed: event => {
             if (password.text.length > 0 || root.users.length < 2) {

@@ -9,7 +9,8 @@
 #
 # Environment: PREVIEW_WIDTH / PREVIEW_HEIGHT (default 1600x1000), PREVIEW_OUTPUTS (default 1;
 # 2 shows the screen on two nested monitors), PREVIEW_SCALE (default 1), PREVIEW_SHOT=file.png
-# (save a screenshot of the nested screen after PREVIEW_SHOT_DELAY seconds, default 4, then quit).
+# (save a screenshot of the nested screen after PREVIEW_SHOT_DELAY seconds, default 4, then quit),
+# PREVIEW_PRIMARY (login: the nested monitor for the login controls, e.g. WL-1).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -68,6 +69,10 @@ case "$what" in
     login)
         theme="$state/sddm-theme"
         "$ROOT/tools/assemble-sddm-theme.sh" "$theme"
+        # PREVIEW_PRIMARY=WL-1: the login controls on that nested monitor, as install.sh sets it
+        if [[ -n "${PREVIEW_PRIMARY:-}" ]]; then
+            printf '[General]\nprimaryScreen=%s\n' "$PREVIEW_PRIMARY" > "$theme/theme.conf.user"
+        fi
         greeter="$(command -v sddm-greeter-qt6 || true)"
         if [[ -n "$greeter" && -z "${PREVIEW_MOCK:-}" ]]; then
             cmd=("$greeter" --test-mode --theme "$theme")

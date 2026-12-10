@@ -183,6 +183,21 @@ EOF
         ((${#copied[@]})) && info "copied ${copied[*]} to SDDM; run $0 --login-screen-only again after changing monitors"
     fi
 
+    # SDDM's own "primary screen" is whichever monitor KWin announced first, so tell the theme
+    # which one is primary on your desktop (its connector name, e.g. DP-3).
+    local primary=""
+    if have kscreen-doctor; then
+        primary="$(kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' \
+            | awk '/^Output:/ { name = $3 } /^[[:space:]]*priority 1[[:space:]]*$/ { print name; exit }')"
+    fi
+    if [[ -n "$primary" ]]; then
+        printf '[General]\nprimaryScreen=%s\n' "$primary" \
+            | sudo tee "/usr/share/sddm/themes/$SDDM_THEME/theme.conf.user" >/dev/null
+        info "login screen on $primary (your primary monitor)"
+    else
+        warn "couldn't tell your primary monitor (kscreen-doctor); the login screen uses SDDM's first one"
+    fi
+
     # Your picture: SDDM and the lock screen read AccountsService's copy.
     local icon="/var/lib/AccountsService/icons/$USER"
     if [[ ! -e "$icon" && -f "$HOME/.face.icon" ]]; then
