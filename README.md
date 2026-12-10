@@ -35,8 +35,8 @@ except installing missing dependencies through your package manager. The script:
 3. backs up your current settings to `~/.config/liquid-glass-backup/<date>/`;
 4. applies the global theme, then sets each part explicitly (a global theme only sets defaults,
    so anything you once changed by hand would otherwise stay);
-5. sets Kvantum, the GTK theme, SF Pro fonts (if installed), the wallpaper on the desktop and the
-   lock screen.
+5. sets Kvantum, the GTK theme and SF Pro fonts (if installed). Your wallpaper is left as it is:
+   `--wallpaper` sets the Liquid Glass one on the desktop and the lock screen.
 
 The Liquid Glass lock screen is installed with the theme files and is used from your next login.
 The script also asks whether to set up the Liquid Glass login screen (Enter means yes, `-y`
@@ -52,6 +52,7 @@ stays on Dark), and before adding the dock to autostart. Options:
 | `--no-deps` | Only report missing dependencies |
 | `--no-apply` | Only copy files; pick the theme later in System Settings → Colors & Themes → Global Theme |
 | `--layout` / `--no-layout` | Replace / keep your panels |
+| `--wallpaper` | Also set the Liquid Glass wallpaper on the desktop and the lock screen (off by default, also with `-y`) |
 | `--tweaks` / `--no-tweaks` | Apply / skip blur, Magic Lamp (600 ms), rounded-corner settings, animations 4× faster |
 | `--dock` | Start `liquid-dock` at login |
 | `--auto-mode` / `--no-auto-mode` | Switch between Light and Dark by time of day / stay on Dark (the default) |

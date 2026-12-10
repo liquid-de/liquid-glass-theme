@@ -45,7 +45,7 @@ LOCK_DROPIN="$CONFIG/systemd/user/plasma-kwin_wayland.service.d/liquid-glass-loc
 SDDM_THEME="LiquidGlass"
 SDDM_CONF="/etc/sddm.conf.d/10-liquid-glass.conf"
 
-YES=0 DEPS=1 APPLY=1 LAYOUT="" TWEAKS="" DOCK="" AUTO="" LOGIN="" LOGIN_ONLY=0 UNINSTALL=0
+YES=0 DEPS=1 APPLY=1 LAYOUT="" WALLPAPER_SET=0 TWEAKS="" DOCK="" AUTO="" LOGIN="" LOGIN_ONLY=0 UNINSTALL=0
 
 usage() {
     cat <<EOF
@@ -60,6 +60,8 @@ Installs Liquid Glass Dark and Light into your home directory and switches the d
       --no-apply   Only copy the files; pick the theme later in System Settings
       --layout     Also replace your panels with the theme's layout (Liquid Shell top bar)
       --no-layout  Keep your panels as they are
+      --wallpaper  Also set the Liquid Glass wallpaper on the desktop and the lock screen
+                   (without it your wallpaper is left as it is, even with --yes)
       --tweaks     KWin extras: blur, Magic Lamp, rounded corners settings, faster animations
       --no-tweaks  Leave your KWin settings as they are
       --dock       Start liquid-dock at login (needs Liquid Shell installed)
@@ -82,6 +84,8 @@ while (($#)); do
         --no-apply) APPLY=0 ;;
         --layout) LAYOUT=1 ;;
         --no-layout) LAYOUT=0 ;;
+        --wallpaper) WALLPAPER_SET=1 ;;
+        --no-wallpaper) WALLPAPER_SET=0 ;;
         --tweaks) TWEAKS=1 ;;
         --no-tweaks) TWEAKS=0 ;;
         --dock) DOCK=1 ;;
@@ -512,16 +516,19 @@ if ((HAS_SF)); then
     info "SF Pro Display 10, SF Mono 10"
 fi
 
-step "Wallpaper"
-plasma-apply-wallpaperimage "$WALLPAPER" >/dev/null 2>&1 || warn "couldn't set the desktop wallpaper (is plasmashell running?)"
-# plasma-apply-wallpaperimage reports success even when Plasma has no desktop to put it on.
-if have qdbus6 && [[ $(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
-        'print(desktops().length)' 2>/dev/null) == 0 ]]; then
-    warn "Plasma has no desktop for the current activity, so the wallpaper didn't change; log out and back in, then run this again"
+# The wallpaper is yours: it's only changed when asked for with --wallpaper.
+if ((WALLPAPER_SET)); then
+    step "Wallpaper"
+    plasma-apply-wallpaperimage "$WALLPAPER" >/dev/null 2>&1 || warn "couldn't set the desktop wallpaper (is plasmashell running?)"
+    # plasma-apply-wallpaperimage reports success even when Plasma has no desktop to put it on.
+    if have qdbus6 && [[ $(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+            'print(desktops().length)' 2>/dev/null) == 0 ]]; then
+        warn "Plasma has no desktop for the current activity, so the wallpaper didn't change; log out and back in, then run this again"
+    fi
+    kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALLPAPER"
+    kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "file://$WALLPAPER"
+    info "desktop and lock screen"
 fi
-kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALLPAPER"
-kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "file://$WALLPAPER"
-info "desktop and lock screen"
 
 if [[ -z "$TWEAKS" ]]; then
     TWEAKS=0

@@ -30,5 +30,3 @@ LayoutName=org.kde.breeze.desktop
 Engine=KSplashQML
 Theme=com.github.marakusa.liquidglass-light
 
-[Wallpaper]
-Image=LiquidGlassNight
