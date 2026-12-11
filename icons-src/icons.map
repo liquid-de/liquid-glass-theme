@@ -7,6 +7,8 @@ bruno.png            bruno com.usebruno.Bruno
 calculator.png       accessories-calculator kcalc org.kde.kcalc
 claude.png           claude claude-desktop com.anthropic.claude
 davinci-resolve.png  davinci-resolve resolve DaVinciResolve
+discord.png          discord com.discordapp.Discord
+discord-phoenix.png  discord-phoenix com.discord.libdiscord
 docker.png           docker docker-desktop
 finder.png           system-file-manager org.kde.dolphin shelly com.shellyorg.shelly org.kde.scouter
 firefox.png          firefox org.mozilla.firefox
