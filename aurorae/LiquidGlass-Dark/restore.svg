@@ -1,35 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="140" height="16" viewBox="0 0 140 16">
+  <defs>
+    <linearGradient id="fill-green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#69cf39"/>
+      <stop offset="0.45" stop-color="#78d24c"/>
+      <stop offset="0.85" stop-color="#95d872"/>
+      <stop offset="1" stop-color="#95d872"/>
+    </linearGradient>
+    <linearGradient id="rim-green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#63b343"/>
+      <stop offset="0.22" stop-color="#52983a"/>
+      <stop offset="0.6" stop-color="#4b9325"/>
+      <stop offset="0.8" stop-color="#5e9e3e"/>
+      <stop offset="1" stop-color="#7cbc62"/>
+    </linearGradient>
+    <radialGradient id="glow-green">
+      <stop offset="0.8" stop-color="#34c030" stop-opacity="0.12"/>
+      <stop offset="0.9" stop-color="#34c030" stop-opacity="0.048"/>
+      <stop offset="1" stop-color="#34c030" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fill-grey" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#575761"/>
+      <stop offset="0.45" stop-color="#5a5a64"/>
+      <stop offset="0.85" stop-color="#62626c"/>
+      <stop offset="1" stop-color="#62626c"/>
+    </linearGradient>
+    <linearGradient id="rim-grey" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c4c55"/>
+      <stop offset="0.22" stop-color="#43434c"/>
+      <stop offset="0.6" stop-color="#3e3e46"/>
+      <stop offset="0.8" stop-color="#494952"/>
+      <stop offset="1" stop-color="#5e5e68"/>
+    </linearGradient>
+    <radialGradient id="glow-grey">
+      <stop offset="0.8" stop-color="#000000" stop-opacity="0.12"/>
+      <stop offset="0.9" stop-color="#000000" stop-opacity="0.048"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fill-faded" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#42424a"/>
+      <stop offset="0.45" stop-color="#44444c"/>
+      <stop offset="0.85" stop-color="#4a4a52"/>
+      <stop offset="1" stop-color="#4a4a52"/>
+    </linearGradient>
+    <linearGradient id="rim-faded" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b3b42"/>
+      <stop offset="0.22" stop-color="#36363d"/>
+      <stop offset="0.6" stop-color="#333339"/>
+      <stop offset="0.8" stop-color="#3a3a41"/>
+      <stop offset="1" stop-color="#47474f"/>
+    </linearGradient>
+    <radialGradient id="glow-faded">
+      <stop offset="0.8" stop-color="#000000" stop-opacity="0.08"/>
+      <stop offset="0.9" stop-color="#000000" stop-opacity="0.032"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
   <g id="active-center" transform="translate(0,0)">
     <rect width="16" height="16" fill="none" opacity="0"/>
-    <circle cx="8" cy="8" r="7.2" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
+    <circle cx="8" cy="8.4" r="7.6" fill="url(#glow-green)"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#fill-green)" stroke="url(#rim-green)" stroke-width="0.8"/>
   </g>
   <g id="hover-center" transform="translate(20,0)">
     <rect width="16" height="16" fill="none" opacity="0"/>
-    <circle cx="8" cy="8" r="7.2" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
-    <path d="M8.7 7.3 V4.2 L11.8 7.3 Z M7.3 8.7 V11.8 L4.2 8.7 Z" fill="#0b650d"/>
+    <circle cx="8" cy="8.4" r="7.6" fill="url(#glow-green)"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#fill-green)" stroke="url(#rim-green)" stroke-width="0.8"/>
+    <g transform="translate(8,8) scale(1.0000) translate(-8,-7.5)"><path d="M8.7 6.8 V3.7 L11.8 6.8 Z M7.3 8.2 V11.3 L4.2 8.2 Z" fill="#0b650d"/></g>
   </g>
   <g id="pressed-center" transform="translate(40,0)">
     <rect width="16" height="16" fill="none" opacity="0"/>
-    <circle cx="8" cy="8" r="7.2" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
-    <circle cx="8" cy="8" r="7.2" fill="#000" fill-opacity="0.2"/>
-    <path d="M8.7 7.3 V4.2 L11.8 7.3 Z M7.3 8.7 V11.8 L4.2 8.7 Z" fill="#0b650d"/>
+    <circle cx="8" cy="8.4" r="7.6" fill="url(#glow-green)"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#fill-green)" stroke="url(#rim-green)" stroke-width="0.8"/>
+    <circle cx="8" cy="8" r="7.6000000000000005" fill="#000" fill-opacity="0.2"/>
+    <g transform="translate(8,8) scale(1.0000) translate(-8,-7.5)"><path d="M8.7 6.8 V3.7 L11.8 6.8 Z M7.3 8.2 V11.3 L4.2 8.2 Z" fill="#0b650d"/></g>
   </g>
   <g id="inactive-center" transform="translate(60,0)">
     <rect width="16" height="16" fill="none" opacity="0"/>
-    <circle cx="8" cy="8" r="7.2" fill="#5a5a64" stroke="#46464f" stroke-width="0.8"/>
+    <circle cx="8" cy="8.4" r="7.6" fill="url(#glow-grey)"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#fill-grey)" stroke="url(#rim-grey)" stroke-width="0.8"/>
   </g>
   <g id="hover-inactive-center" transform="translate(80,0)">
     <rect width="16" height="16" fill="none" opacity="0"/>
-    <circle cx="8" cy="8" r="7.2" fill="#28c840" stroke="#1aab29" stroke-width="0.8"/>
-    <path d="M8.7 7.3 V4.2 L11.8 7.3 Z M7.3 8.7 V11.8 L4.2 8.7 Z" fill="#0b650d"/>
+    <circle cx="8" cy="8.4" r="7.6" fill="url(#glow-green)"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#fill-green)" stroke="url(#rim-green)" stroke-width="0.8"/>
+    <g transform="translate(8,8) scale(1.0000) translate(-8,-7.5)"><path d="M8.7 6.8 V3.7 L11.8 6.8 Z M7.3 8.2 V11.3 L4.2 8.2 Z" fill="#0b650d"/></g>
   </g>
   <g id="deactivated-center" transform="translate(100,0)">
     <rect width="16" height="16" fill="none" opacity="0"/>
-    <circle cx="8" cy="8" r="7.2" fill="#44444c" stroke="#38383f" stroke-width="0.8"/>
+    <circle cx="8" cy="8.4" r="7.6" fill="url(#glow-faded)"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#fill-faded)" stroke="url(#rim-faded)" stroke-width="0.8"/>
   </g>
   <g id="deactivated-inactive-center" transform="translate(120,0)">
     <rect width="16" height="16" fill="none" opacity="0"/>
-    <circle cx="8" cy="8" r="7.2" fill="#44444c" stroke="#38383f" stroke-width="0.8"/>
+    <circle cx="8" cy="8.4" r="7.6" fill="url(#glow-faded)"/>
+    <circle cx="8" cy="8" r="7.2" fill="url(#fill-faded)" stroke="url(#rim-faded)" stroke-width="0.8"/>
   </g>
 </svg>

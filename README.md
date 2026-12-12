@@ -69,7 +69,7 @@ Restart open apps afterwards so they pick up the Kvantum and GTK styles.
 | Global theme | `com.github.marakusa.liquidglass-dark` / `-light` | — |
 | Colours | `LiquidGlassDark` / `LiquidGlassLight` | SilverGate 27 Dark (Dharam Dhurandhar), as tuned in `kdeglobals`; Light from MacVentura Light (Vince Liuice) with the same accent |
 | Plasma style | `LiquidGlass-Dark` / `LiquidGlass-Light` | MacVentura-Dark (Vince Liuice). Light holds only the recoloured backgrounds, tooltips and buttons and falls back to Dark for the rest, which follows the colour scheme |
-| Window decoration (Aurorae) | `LiquidGlass-Dark` / `LiquidGlass-Light` | McMojave (Vince Liuice) with a flat title bar (`#363636`, or white in Light) and flat traffic-light buttons, buttons on the left, no side borders |
+| Window decoration (Aurorae) | `LiquidGlass-Dark` / `LiquidGlass-Light` | McMojave (Vince Liuice) with a flat title bar (`#363636`, or white in Light) and glossy traffic-light buttons (gradient fill, darker rim, soft glow), buttons on the left, no side borders |
 | Widget style (Kvantum) | `LiquidGlass` (light) with `LiquidGlassDark` beside it | KSilverGate / MacVentura Kvantum (Vince Liuice). The `kvantum` widget style uses the light one, `kvantum-dark` the dark one |
 | Icons | `LiquidGlass` / `LiquidGlass-Light` | Custom app icons in `icons-src/`, inherits WhiteSur-dark (or WhiteSur-light) for everything else |
 | Cursors | WhiteSur-cursors | installed as a dependency |
@@ -166,7 +166,7 @@ Apps whose `.desktop` file has an absolute `Icon=` path (Docker Desktop's, for o
 
 `./tools/build-icons.sh` also writes `icons/LiquidGlass-Light`, which links to the same app icons.
 
-`tools/gen-aurorae-buttons.py` regenerates the window buttons:
+`tools/gen-aurorae-buttons.py` regenerates the window buttons (the colours and geometry are at the top of the script):
 
 ```sh
 ./tools/gen-aurorae-buttons.py aurorae/LiquidGlass-Dark
