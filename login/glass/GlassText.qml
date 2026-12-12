@@ -64,22 +64,38 @@ Item {
 
     // soft shadow under the letters (the glass covers the letters themselves). Just a blurred
     // copy, at the layer's normal size: a padded effect on a supersampled layer is misplaced.
-    Glyphs {
-        id: shadowShape
-        visible: false
-        layer.enabled: true
-        layer.textureSize: Qt.size(Math.ceil(width), Math.ceil(height))
-        color: "black"
-    }
-    MultiEffect {
+    // A padded MultiEffect also keeps its first padding when its source changes size, which
+    // left the shadow stretched off to the side once the time changed: so it's built again
+    // whenever the text changes.
+    Loader {
+        id: shadow
         anchors.fill: parent
-        anchors.topMargin: 2
-        anchors.bottomMargin: -2
-        source: shadowShape
-        blurEnabled: true
-        blur: 0.6
-        blurMax: 16
-        opacity: 0.22
+        sourceComponent: Item {
+            Glyphs {
+                id: shadowShape
+                visible: false
+                layer.enabled: true
+                layer.textureSize: Qt.size(Math.ceil(width), Math.ceil(height))
+                color: "black"
+            }
+            MultiEffect {
+                anchors.fill: parent
+                anchors.topMargin: 2
+                anchors.bottomMargin: -2
+                source: shadowShape
+                blurEnabled: true
+                blur: 0.6
+                blurMax: 16
+                opacity: 0.22
+            }
+        }
+    }
+    Connections {
+        target: shape
+        function onTextChanged() {
+            shadow.active = false;
+            shadow.active = true;
+        }
     }
 
     // the body: the backdrop through the letters, barely blurred, a little brighter
